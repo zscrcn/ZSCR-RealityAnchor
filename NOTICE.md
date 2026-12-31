@@ -38,7 +38,8 @@
 
 - Builder 默认依赖 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`（**华文楷体**）生成面板 SDF 字体。
 - 字体文件与预烘生成的 `RA_SIMKAI SDF.asset` **均未包含在本仓库中**。请自行准备具有合法使用授权的中文字体，放到上述路径，或修改 `RealityAnchorBuilder.cs` 中的 `FontSrcPath` 常量（例如改用思源黑体 / Noto Sans SC 等 SIL OFL 开源字体）。
-- 文字渲染依赖 **Unity TextMeshPro 3.0.6**（`com.unity.textmeshpro`），其许可归 Unity Technologies 所有，不随本仓库分发。
+- **成品安装包** `RealityAnchor_v1.5.0.unitypackage` 使用 **Noto Sans CJK SC Bold**（Google / Adobe，**SIL Open Font License 1.1**）生成可分发的预烘字体资产 `RA_NotoSansCJK SDF.asset`；包内同时附带未修改的 `NotoSansCJKsc-Bold.otf` 与 `LICENSE-NotoSansCJK.txt`（OFL 1.1 全文）。Noto 字体不在 MIT 许可范围内，再分发或修改时须遵守 OFL 1.1（保留版权与许可声明，不得单独出售字体文件等）。
+- 文字渲染依赖 **Unity TextMeshPro 3.0.6**（`com.unity.textmeshpro`），其许可归 Unity Technologies 所有，不随本仓库分发。成品安装包为开箱即用附带了一份 **TMP Essential Resources 最小集**（`Assets/TextMesh Pro/Resources/TMP Settings.asset`、`LiberationSans SDF`、`LiberationSans.ttf`、`EmojiOne`、默认样式表、`TMP_SDF*.shader` / `TMP_Sprite.shader` / `TMPro*.cginc`），版权归 Unity Technologies，按 **Unity Companion License** 仅随 Unity 工程使用，不在 MIT 许可范围内。
 
 ## 4. 运行时 IP 定位数据源
 
@@ -67,6 +68,8 @@
 | VRChat Creator Companion（VCC） | VCC 管理 | 创建/维护 VRChat Worlds 工程 | VRChat Inc. |
 | VRChat Worlds SDK（`com.vrchat.worlds`） | 3.10.1（含 `com.vrchat.base` 3.10.1） | Udon / UdonSharp、SDK3 组件、`VRCStringDownloader`、`VRCUrl`、玩家与同步 API | VRChat Inc. |
 | Unity TextMeshPro | 3.0.6 | 面板文字与 SDF 字体预烘 | Unity Technologies |
+| Unity TextMeshPro Essential Resources | TMP 3.0.6 最小集（仅成品安装包内置） | 开箱渲染面板文字（TMP Settings / 默认字体 / 着色器） | Unity Technologies（Unity Companion License） |
+| Noto Sans CJK SC Bold | SIL OFL 1.1（仅成品安装包内置） | 可分发的中文 SDF 字体 | Google / Adobe（OFL 1.1） |
 | VRChat ClientSim | 随开发环境使用的本地模拟组件 | Play 模式单客户端自检（非真实多人环境） | VRChat Inc. |
 | Python 3 | 3.x | 运行贴图生成脚本 | Python Software Foundation License |
 | NumPy | Python 包 | 贴图数组运算 | NumPy License (BSD) |
@@ -87,7 +90,7 @@
 
 - **VRChat**、**VRChat SDK**、**Udon**、**UdonSharp**、**VRChat Creator Companion**、**ClientSim** 等名称、标识与相关资产归 **VRChat Inc.** 所有；本项目为第三方爱好者开源项目，**不是 VRChat 官方产品**，与 VRChat Inc. 无任何关联，未获其赞助或背书。
 - **Unity**、**TextMeshPro** 归 **Unity Technologies** 或其关联公司所有。
-- **自然资源部标准地图服务**、**阿里云 DataV.GeoAtlas**、**ipwho.is**、**api.ip.sb**、**纯真 IP 库（zxinc）**、**ipip.net**、**华文楷体**及其他第三方名称、服务与字体分别归各自权利人所有。
+- **自然资源部标准地图服务**、**阿里云 DataV.GeoAtlas**、**ipwho.is**、**api.ip.sb**、**纯真 IP 库（zxinc）**、**ipip.net**、**华文楷体**、**Noto Sans CJK**（SIL OFL 1.1）及其他第三方名称、服务与字体分别归各自权利人所有。
 - 本项目对第三方名称的使用仅为说明数据来源、兼容环境与事实性署名，不表示任何授权、合作或背书关系。
 
 ## 8. 通知与移除

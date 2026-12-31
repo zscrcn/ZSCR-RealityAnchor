@@ -4,7 +4,7 @@
 >
 > **制作说明：AI 辅助制作** —— 作者 zscr 负责需求设计、测试验证与发布；代码、调试、数据表整理与文档在 AI 编程助手（DeepSeek V4.1 Flash）辅助下完成。运行时不调用任何 AI 服务。
 >
-> **用到什么**：Unity 2022.3.22f1 · VRChat Worlds SDK 3.10.1（UdonSharp）· TextMeshPro 3.0.6 · 自写 ShaderLab 着色器 · Python 3 + NumPy + Pillow；地图来自自然资源部标准地图服务与 GS(2021)5443《世界地图》；定位使用 ipwho.is / api.ip.sb / ip.zxinc.org / myip.ipip.net 四个公开接口；字体需自备合法中文字体。详见 [NOTICE.md](NOTICE.md)。
+> **用到什么**：Unity 2022.3.22f1 · VRChat Worlds SDK 3.10.1（UdonSharp）· TextMeshPro 3.0.6 · 自写 ShaderLab 着色器 · Python 3 + NumPy + Pillow；地图来自自然资源部标准地图服务与 GS(2021)5443《世界地图》；定位使用 ipwho.is / api.ip.sb / ip.zxinc.org / myip.ipip.net 四个公开接口；源码构建需自备合法中文字体，成品安装包已内置开源字体 Noto Sans CJK SC Bold（SIL OFL 1.1）。详见 [NOTICE.md](NOTICE.md)。
 >
 > **免责声明**：按「现状」提供，不保证定位准确、接口可用或版本兼容；IP 定位只能到网络出口（开加速器会显示出口并标「（出口）」）；地图贴图为游戏内二次渲染，不是标准地图/测绘成果，再分发或商用请自行核实授权与合规；完整制作说明与免责声明见 [DISCLAIMER.md](DISCLAIMER.md)。
 
@@ -13,6 +13,16 @@
 ![多人效果预览](docs/images/preview_many.png)
 
 > 由作者 ZSCRMuseum 地图工程里的「现实锚点」模块整理开源，对应工程内 build96 版本（Unity 2022.3.22f1 / VRChat Worlds SDK 3.10.1）。
+
+## 直接下载使用（推荐，不用装源码）
+
+> 不想碰 Builder、MapData 和字体？直接下载成品安装包：**[RealityAnchor_v1.5.0.unitypackage](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/download/v1.5.0/RealityAnchor_v1.5.0.unitypackage)**
+
+1. 把 `.unitypackage` 拖进 Unity 工程（`Assets → Import Package → Custom Package`），点 `Import All`。
+2. 打开 `Assets/RealityAnchor/RealityAnchor.prefab`，拖进你的 VRChat 世界场景。根节点 `[现实锚点]` 就是整个面板，可直接拖动/旋转；整体约 5.2 m × 1.6 m（中国地图宽 2.2 m 位于预制体原点并居中、世界地图在画面右侧、显示开关在画面左侧；正面朝根节点局部 +Z）。建议把中国地图中心放在约 1.0~1.2 m 高、正面朝向玩家。
+3. 按 VRChat SDK 正常流程 **Build & Upload** 即可使用，无需运行 Builder、无需 MapData、无需另配字体。
+
+安装包已包含：自包含预制体（18 个 UdonBehaviour 及对应编译程序资产、全部材质/贴图/着色器）、离线数据表、预烘好的 Noto Sans CJK SC Bold 字体资产（SIL OFL 1.1，含许可全文）以及 TextMesh Pro Essential Resources 最小集（TMP Settings、LiberationSans、TMP 着色器等，Unity Companion License）。环境要求：Unity 2022.3.22f1、VRChat Worlds SDK 3.10.1、TextMeshPro 3.0.6。进游戏后玩家仍需在 VRChat 设置中开启「允许不受信任的链接」，并自行点开左侧「显示我的位置」开关。
 
 ## 功能特性
 
@@ -102,7 +112,7 @@ docs/
    - 面板含：左侧「显示我的位置」开关、中国政区图、右侧世界地图、16 个玩家槽文字、省份框选层。
 5. 在 VRChat SDK 控制面板里 **Build & Upload**。要移动整个面板，直接拖场景里的 `[现实锚点]` 根节点即可。
 
-> 提示：面板宽 2.2 m、高约 1.57 m，按 VRChat 平均身高 1.2 m 标定；如果放在别处，保证下沿不贴地即可。
+> 提示：面板整体宽约 5.2 m、高约 1.6 m（中国地图宽 2.2 m + 右侧世界地图约 2.5 m + 左侧显示开关），按 VRChat 平均身高 1.2 m 标定；如果放在别处，保证下沿不贴地即可。
 
 ### 房间内使用
 
@@ -146,7 +156,7 @@ docs/
 - **同客户端限流**：VRChat 的字符串下载同一客户端约 5 秒一次，多人同时进房时查询会排队；链路已带超时（15 秒）与失败重试。
 - **覆盖范围**：中国城市表覆盖全国 337 个地级行政区（+敦煌）；省直辖县级市（仙桃、潜江、石河子等）和普通县级市未收录，会回落到地级/省会；区县精度仅覆盖 4 个直辖市与部分重点城市。
 - **验证范围**：离线 50 项 QA、城市落省自检、地名仲裁复算、单客户端 ClientSim Play 探针全部通过；**真实 VRChat 多人同房**（非信任链接、限流排队、不同运营商）尚未自动化验证，需要实机确认。
-- 字体与第三方模型/资源不随仓库分发；世界地图底图受原图版权/标准地图规定约束，详见 [NOTICE.md](NOTICE.md)。
+- 源码仓库的字体与其他第三方模型/资源不随仓库分发（成品安装包已内置开源字体 Noto Sans CJK SC Bold 与其 OFL 许可，以及 TMP Essential Resources 最小集）；世界地图底图受原图版权/标准地图规定约束，详见 [NOTICE.md](NOTICE.md)。
 
 ## 制作说明、用到的技术与免责声明（完整摘要）
 
@@ -173,10 +183,10 @@ docs/
 | 着色器 | Unity ShaderLab（自写） | `RA_ProvinceHL.shader`、`RA_SwitchUI.shader` | 省份框选、显示开关 UI |
 | 贴图生成 | Python 3 + NumPy + Pillow | `tools/render_official_cn.py` | 官方 GeoJSON + DataV 市界 → 4096×2920 中国地图贴图 |
 | 本地自检 | Unity Play Mode + VRChat ClientSim（单客户端） | `RAPlayTest`、`RealityAnchorQA`、`WorldAudit` | 离线 QA、数据自检、预览渲染、运行时探针；**非真实多人环境** |
-| 字体 | 合法中文字体 TTF（用户自备） | 默认示例 `SIMKAI.TTF`（华文楷体，不随仓库分发）；推荐思源黑体 / Noto Sans SC（SIL OFL） | 生成 SDF 字体 |
+| 字体 | 源码构建：合法中文字体 TTF（用户自备）；成品安装包：Noto Sans CJK SC Bold（SIL OFL 1.1） | 源码默认示例 `SIMKAI.TTF`（华文楷体，不随仓库分发）；成品包内置 Noto 字体资产、OTF 与 OFL 许可全文 | 生成 SDF 字体 |
 | 版本管理 | Git / GitHub | `zscrcn/ZSCR-RealityAnchor` | 版本管理与开源托管 |
 
-> 以上工具、SDK 与商业字体均不包含在本仓库中，需按各自官方许可自行安装。
+> 以上工具、SDK 与商业字体均不包含在本仓库中，需按各自官方许可自行安装；成品安装包额外内置开源字体 Noto Sans CJK SC Bold（OFL 1.1）与 TMP Essential Resources 最小集（Unity Companion License）。
 
 ### 用到什么：数据、接口与第三方内容
 

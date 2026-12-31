@@ -33,10 +33,12 @@
 | 贴图生成 | Python 3 + NumPy + Pillow（PIL） | `tools/render_official_cn.py` | 将官方 GeoJSON 与 DataV 市界渲染为 4096×2920 的 `RA_ChinaMap / RA_ChinaProv / RA_ChinaDist` |
 | 离线预览与自检 | Unity Editor + `WorldAudit` / `RealityAnchorQA` | 仓库内脚本 | 静态 50 项体检、数据自检、16 人预览渲染 |
 | 本地运行时自检 | Unity Play Mode + VRChat ClientSim | 单客户端模拟 | `RAPlayTest` 自动探针；**不是**真实 VRChat 多人环境 |
-| 字体（可选） | 任意合法中文字体 TTF | 默认示例路径为 `SIMKAI.TTF`（华文楷体，**不随仓库分发**）；推荐思源黑体 / Noto Sans SC 等开源字体（SIL OFL） | 生成面板 SDF 字体 |
+| 字体（源码构建） | 任意合法中文字体 TTF | 默认示例路径为 `SIMKAI.TTF`（华文楷体，**不随仓库分发**）；推荐思源黑体 / Noto Sans SC 等开源字体（SIL OFL） | 生成面板 SDF 字体 |
+| 字体（成品安装包） | Noto Sans CJK SC Bold | SIL Open Font License 1.1；仅 `RealityAnchor_v1.5.0.unitypackage` 内置（含 OTF 与 OFL 全文） | 预烘可分发 SDF 字体 `RA_NotoSansCJK SDF.asset` |
+| TMP Essential Resources | TextMeshPro 3.0.6 最小集 | Unity Companion License；仅成品安装包内置（TMP Settings / LiberationSans / 着色器） | 成品包开箱渲染文字 |
 | 版本管理 / 托管 | Git、GitHub | 仓库 `zscrcn/ZSCR-RealityAnchor` | 代码版本管理、Issue 与发布 |
 
-> 说明：Unity 编辑器、VRChat SDK、VCC、VRChat 客户端、VRChat ClientSim 与商业字体均**不包含在本仓库中**，需按各自官方许可自行获取与安装。本仓库只包含本项目自有源码、脚本、自制贴图、文档，以及第三方地图/矢量数据渲染结果和必要的数据文件。
+> 说明：Unity 编辑器、VRChat SDK、VCC、VRChat 客户端、VRChat ClientSim 与商业字体均**不包含在本仓库中**，需按各自官方许可自行获取与安装。本仓库只包含本项目自有源码、脚本、自制贴图、文档，以及第三方地图/矢量数据渲染结果和必要的数据文件。成品安装包 `RealityAnchor_v1.5.0.unitypackage` 额外内置开源字体 Noto Sans CJK SC Bold（SIL OFL 1.1）与 TMP Essential Resources 最小集（Unity Companion License），详见 [NOTICE.md](NOTICE.md)。
 
 ## 4. 用到什么：数据、接口与第三方内容
 
@@ -69,6 +71,7 @@
 
 - Builder 默认使用 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`（**华文楷体**）生成面板 SDF 字体。该字体属于第三方商业字体，**字体文件与预烘生成的 `RA_SIMKAI SDF.asset` 均不包含在本仓库中**。
 - 使用者必须自行准备具有合法使用授权的中文字体，放到默认路径或修改 `RealityAnchorBuilder.cs` 中的 `FontSrcPath` 常量；推荐使用思源黑体 / Noto Sans SC 等 SIL OFL 开源字体。
+- 成品安装包 `RealityAnchor_v1.5.0.unitypackage` 改用 **Noto Sans CJK SC Bold**（SIL Open Font License 1.1）预烘字体资产 `RA_NotoSansCJK SDF.asset`，并随包附带 `NotoSansCJKsc-Bold.otf` 与 `LICENSE-NotoSansCJK.txt`；该字体不在 MIT 许可范围内，再分发或修改须遵守 OFL 1.1。
 
 ### 4.5 数据表与自制资源
 
@@ -80,7 +83,7 @@
 
 - **VRChat**、**VRChat SDK**、**UdonSharp**、**Udon**、**VRChat Creator Companion** 等名称、标识与相关资产归 **VRChat Inc.** 所有；本项目与 VRChat Inc. 无任何关联，未获其赞助或背书。
 - **Unity**、**TextMeshPro** 等归 **Unity Technologies** 或其关联公司所有。
-- **自然资源部标准地图服务**、**阿里云 DataV.GeoAtlas**、**ipwho.is**、**api.ip.sb**、**纯真 IP 库（zxinc）**、**ipip.net**、**华文楷体**及其他第三方名称/服务/字体分别归各自权利人所有。
+- **自然资源部标准地图服务**、**阿里云 DataV.GeoAtlas**、**ipwho.is**、**api.ip.sb**、**纯真 IP 库（zxinc）**、**ipip.net**、**华文楷体**、**Noto Sans CJK**及其他第三方名称/服务/字体分别归各自权利人所有。
 - 本项目不包含 VRChat Worlds SDK、VRChat Base SDK、UIManager 等第三方包；仓库中出现的第三方名称仅用于说明数据来源与兼容环境。
 
 ## 5. 运行时数据与隐私说明
