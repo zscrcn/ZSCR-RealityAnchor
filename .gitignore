@@ -6,10 +6,12 @@
 [Uu]ser[Ss]ettings/
 [Mm]emoryCaptures/
 .vs/
+.vscode/
 .idea/
 *.csproj
 *.sln
 *.user
+*.userprefs
 
 # Builder 运行时生成的资产（源码 / 贴图 / 矢量输入已单独入库，这些由 Unity 重新生成）
 Assets/RealityAnchor/Fonts/
@@ -35,3 +37,21 @@ MapData/worldcand/
 
 # 本仓库只放模块源码与必要资产，Unity 导入时会自动生成 .meta
 *.meta
+
+# 构建产物与发布包（二进制走 GitHub Release）
+build/
+Build/
+builds/
+Builds/
+*.unitypackage
+*.zip
+
+# 日志、系统临时文件与本地配置
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.key
+*.pem
+secrets.*

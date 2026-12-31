@@ -1,109 +1,96 @@
-# NOTICE · 第三方数据、开发依赖、地图与商标说明
+# 第三方组件与来源声明（NOTICE）
 
-本项目以 **MIT License** 开源的只是**本项目自有的代码与文档**（见 [LICENSE](LICENSE)）。仓库内还包含或依赖下列第三方内容、数据、工具与商标，它们各自受原权利人的条款约束，**不在 MIT 许可范围内**。本项目与以下任何公司、机构、服务均无隶属、合作、赞助或背书关系。
+**项目**：现实锚点 Reality Anchor（<https://github.com/zscrcn/ZSCR-RealityAnchor>）
 
-> 制作说明、AI 辅助声明、隐私说明与完整免责条款见 [DISCLAIMER.md](DISCLAIMER.md)。
+**更新日期**：2026-12-31
 
-## 1. 中国政区图底图与矢量数据
+**适用版本**：v1.5.0 及当前仓库主线
 
-**仓库内文件**
-- `Assets/RealityAnchor/Textures/RA_ChinaMap.png`（视觉图，4096×2920）
-- `Assets/RealityAnchor/Textures/RA_ChinaProv.png`（R=省号+1，G=隔省界对面省号+1）
-- `Assets/RealityAnchor/Textures/RA_ChinaDist.png`（R=到省界距离×4，G=省内最大距离×4）
-- `MapData/china_polys.txt`、`MapData/china_prov.txt`（国界/省级政区多边形坐标）
-- `MapData/prov_anchors.txt`（由 `RAMapTexture.cs` 从省级多边形生成的标注锚点）
-- `tools/render_official_cn.py`（贴图生成脚本）
+本文件列出项目使用的第三方软件、素材、数据来源、授权类型与分发边界。本项目自有代码与文档采用 MIT License（见 [LICENSE](LICENSE)）；**以下第三方内容不在 MIT 授权范围内**，其权利归各自权利人所有。若本文件与第三方许可证原文不一致，以许可证原文为准。
 
-**来源**
-- **自然资源部标准地图服务**（<http://bzdt.ch.mnr.gov.cn/>）提供的官方标准地图矢量数据（16 档 GeoJSON，含省级政区、省界、海岸线、岛礁、南海诸岛等相关要素）。该 GeoJSON 原件不随本仓库分发，需自行从标准地图服务下载到 `MapData/gj16/`（脚本缺数据时不会伪造数据）。
-- **地级市界线**：来自**阿里云 DataV.GeoAtlas**（<https://datav.aliyun.com/portal/school/atlas/area_selector>）的公开行政区划边界 JSON（`MapData/datav/`，可选，不随仓库分发）；仅在官方省面内部作为装饰性细线绘制，省界与国界以官方标准地图数据为准。
+## 1. 运行与构建环境（不随仓库分发）
 
-**使用要求**
-- 地图仅用于 VRChat 世界内的位置展示。
-- 继续使用、修改或再分发底图时，请遵守《中华人民共和国地图管理条例》《地图审核管理规定》《公开地图内容表示规范》以及标准地图服务的使用声明；**不得删改、裁切、覆盖、破坏或弱化国界线、省界线、海岸线、南海诸岛、钓鱼岛、赤尾屿、台湾、藏南、阿克赛钦等地图要素**；不得添加错误领土/边界表述；不得标注虚假审图号。
-- 本项目的贴图为游戏内展示用二次渲染图，**不是标准地图、不是测绘成果、不提供审图号**，不得作为地图审核、出版、导航、边界认定或任何官方用途的依据。
-- 用于公开发布、传播、出版或经营性用途时，请自行确认是否需要送审或取得授权；相关合规与版权责任由使用者承担。
-
-## 2. 世界地图底图
-
-**仓库内文件**
-- `Assets/RealityAnchor/Textures/RA_WorldMap.png`（4096×2544）
-
-**来源与限制**
-- 来源：**2021 版对开《世界地图》（审图号：GS(2021)5443 号）** 扫描图，经裁切、清理图例后整理为游戏内展示贴图。
-- 底图版权与使用限制归原出版方 / 标准地图服务所有；原图审图号属于原图，**不构成对本项目衍生贴图的审核、许可或认可**。
-- 本项目仅在非商业 VRChat 地图内展示；再分发、修改或商用前请自行核实地图内容合规性与版权授权。
-
-## 3. 字体与文字渲染
-
-- Builder 默认依赖 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`（**华文楷体**）生成面板 SDF 字体。
-- 字体文件与预烘生成的 `RA_SIMKAI SDF.asset` **均未包含在本仓库中**。请自行准备具有合法使用授权的中文字体，放到上述路径，或修改 `RealityAnchorBuilder.cs` 中的 `FontSrcPath` 常量（例如改用思源黑体 / Noto Sans SC 等 SIL OFL 开源字体）。
-- **成品安装包** `RealityAnchor_v1.5.0.unitypackage` 使用 **Noto Sans CJK SC Bold**（Google / Adobe，**SIL Open Font License 1.1**）生成可分发的预烘字体资产 `RA_NotoSansCJK SDF.asset`；包内同时附带未修改的 `NotoSansCJKsc-Bold.otf` 与 `LICENSE-NotoSansCJK.txt`（OFL 1.1 全文）。Noto 字体不在 MIT 许可范围内，再分发或修改时须遵守 OFL 1.1（保留版权与许可声明，不得单独出售字体文件等）。
-- 文字渲染依赖 **Unity TextMeshPro 3.0.6**（`com.unity.textmeshpro`），其许可归 Unity Technologies 所有，不随本仓库分发。成品安装包为开箱即用附带了一份 **TMP Essential Resources 最小集**（`Assets/TextMesh Pro/Resources/TMP Settings.asset`、`LiberationSans SDF`、`LiberationSans.ttf`、`EmojiOne`、默认样式表、`TMP_SDF*.shader` / `TMP_Sprite.shader` / `TMPro*.cginc`），版权归 Unity Technologies，按 **Unity Companion License** 仅随 Unity 工程使用，不在 MIT 许可范围内。
-
-## 4. 运行时 IP 定位数据源
-
-面板运行时，由**每个玩家自己的 VRChat 客户端**（通过 `VRCStringDownloader`）直接请求以下公开接口，仅用于查询该玩家自己的 IP 归属；无作者自建服务器、无 API Key、无代理：
-
-| 顺序 | 接口 | 地址 | 说明 |
+| 组件 | 版本（已验证） | 用途 | 授权/获取方式 |
 |---|---|---|---|
-| 主源 | ipwho.is | `https://ipwho.is/` | 英文 JSON：country / country_code / region / city / latitude / longitude / connection.is_hosting 等 |
-| 备源 | api.ip.sb | `https://api.ip.sb/geoip/` | 英文 JSON：主源失败或超时后降级 |
-| 第三源 | 纯真 IP 库（zxinc） | `https://ip.zxinc.org/api.php?type=json` | 中文 `中国–省–市[–区县]` 及运营商信息，国内城市/区县复核 |
-| 第四源 | ipip.net | `https://myip.ipip.net/` | 中文纯文本 `当前 IP：… 来自于：中国 省 市 运营商`，纯真未到区县时复核地市 |
+| Unity Editor / Runtime | 2022.3.22f1 | 打开工程、生成面板、打包 VRChat 世界 | Unity 专有许可；需自行从 Unity 官方安装 |
+| VRChat Creator Companion（VCC） | 当前稳定版（未固定） | 创建并管理 Worlds 工程 | VRChat 官方工具条款；自行安装 |
+| VRChat Worlds SDK（含 UdonSharp） | 3.10.1 | UdonSharp 编译、同步、构建上传 | VRChat SDK License；需自行通过 VCC 安装并接受条款 |
+| TextMeshPro（TMP） | 3.0.6 | 面板文字渲染 | Unity Companion License；随 Unity 工程使用 |
+| .NET / C# 运行环境 | 随 Unity 附带 | 脚本编译 | 随 Unity 分发 |
 
-**说明与限制**
-- 这些服务的可用性、免费额度、限流规则、返回格式、使用条款与隐私政策由各运营方决定；本项目与它们无隶属、合作或背书关系，不保证查询结果准确、及时或持续可用。
-- 四个域名目前均不在 VRChat 默认信任域名列表，玩家需在 VRChat 设置中开启「允许不受信任的链接 / Allow Untrusted URLs」才能使用。
-- 各接口运营方可能按其隐私政策记录请求来源 IP、请求时间、User-Agent 等信息；详见 [DISCLAIMER.md](DISCLAIMER.md) 第 5 节。
-- 如需商业用途、大规模使用或接口下线，请自行查阅各接口最新条款，或替换为自行取得授权的定位服务（相关 URL 位于 Builder 常量中，可自行修改）。
+项目不包含 Unity 编辑器、VRChat SDK 或 VCC 的安装文件。Quest / Android 端、Unity 其它版本、VRChat SDK 其它版本均**未验证**。
 
-## 5. 开发工具、运行环境与开源依赖
+## 2. 成品安装包内随附的第三方资源
 
-以下工具/组件仅作为开发或运行环境使用，**不随本仓库分发**，各自遵循其官方许可：
+Release `v1.5.0` 的 `RealityAnchor_v1.5.0.unitypackage` 内包含以下第三方资源的最小使用集：
 
-| 组件 | 版本/说明 | 用途 | 权利归属 |
+| 资源 | 位置（安装包内） | 授权 | 说明 |
 |---|---|---|---|
-| Unity Editor | 2022.3.22f1（其他 2022.3 LTS 未完整验证） | 引擎、编辑器、构建与上传 | Unity Technologies |
-| VRChat Creator Companion（VCC） | VCC 管理 | 创建/维护 VRChat Worlds 工程 | VRChat Inc. |
-| VRChat Worlds SDK（`com.vrchat.worlds`） | 3.10.1（含 `com.vrchat.base` 3.10.1） | Udon / UdonSharp、SDK3 组件、`VRCStringDownloader`、`VRCUrl`、玩家与同步 API | VRChat Inc. |
-| Unity TextMeshPro | 3.0.6 | 面板文字与 SDF 字体预烘 | Unity Technologies |
-| Unity TextMeshPro Essential Resources | TMP 3.0.6 最小集（仅成品安装包内置） | 开箱渲染面板文字（TMP Settings / 默认字体 / 着色器） | Unity Technologies（Unity Companion License） |
-| Noto Sans CJK SC Bold | SIL OFL 1.1（仅成品安装包内置） | 可分发的中文 SDF 字体 | Google / Adobe（OFL 1.1） |
-| VRChat ClientSim | 随开发环境使用的本地模拟组件 | Play 模式单客户端自检（非真实多人环境） | VRChat Inc. |
-| Python 3 | 3.x | 运行贴图生成脚本 | Python Software Foundation License |
-| NumPy | Python 包 | 贴图数组运算 | NumPy License (BSD) |
-| Pillow（PIL） | Python 包 | 贴图绘制与滤镜 | MIT-CMU / PIL License |
-| Git / GitHub | — | 版本管理、开源托管 | 各自权利人 |
+| TMP Essential Resources 最小集（16 个文件） | `Assets/TextMesh Pro/...` | Unity Companion License | 仅用于让 TextMeshPro 在干净工程中正常生成文字网格；不得单独提取、转售或作为独立素材包分发 |
+| Noto Sans CJK SC Bold | `Assets/RealityAnchor/PackageFonts/NotoSansCJKsc-Bold.otf` | SIL Open Font License 1.1 | 成品包面板字体；许可全文见同目录 `LICENSE-NotoSansCJK.txt`；允许随项目嵌入与再分发，不得单独出售字体 |
+| Noto 预烘 TMP 字体与材质 | `PackageFonts/RA_NotoSansCJK SDF.asset`、`RA_Text_NotoSansCJK.mat` | 基于 Noto（SIL OFL 1.1）的衍生资产 | 为面板字形预烘的 SDF 图集与材质，随项目分发 |
+| 使用说明文本 | `RealityAnchor_使用说明.txt` | 随项目 MIT | 成品包导入步骤与注意事项 |
 
-> 本仓库不包含 VRChat Worlds SDK、VRChat Base SDK、VCC、Unity 编辑器、ClientSim 或任何 VCC/VPM 第三方包；请通过官方渠道自行安装并遵守其许可。
+- Noto Sans CJK SC Bold 的版权归 Google LLC / Adobe 等原作者所有，按 SIL OFL 1.1 授权；字体文件保留原版权与许可声明，不可单独销售。
+- TMP Essential Resources 来自 Unity TextMeshPro 3.0.6 包，按 Unity Companion License 使用；本项目仅在安装包中放入运行所需最小文件以解决干净工程中 `TMP_Settings.instance` 为空的问题，不声明对其拥有所有权。
+- 源码仓库本身不存放 `PackageFonts/` 与 TMP Essentials 文件；从源码构建时，Builder 默认读取 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`（`Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:1031`）。**`SIMKAI.TTF`（华文楷体）为第三方字体，仓库不提供，使用者须自行取得合法授权或改用已授权字体。**
 
-## 6. 数据表、贴图与自制内容
+## 3. 地图与地理数据
 
-- **城市表 338 条**（337 个地级行政区 + 敦煌）、**区县表 98 条 / 120 条旧称别名**（4 个直辖市 85 条：北京 16、天津 16、上海 16、重庆 37；部分重点城市 13 条）、**省级表 34 项**、**世界国家落点 28 个**：由作者 / AI 根据公开行政区划资料、公开 IP 归属地样本与项目实测结果整理校对；**仅供游戏内展示参考**，不是官方行政区划数据、测绘成果或 GIS 数据，可能因区划调整或数据源差异存在误差或过时。
-- **着色器** `RA_ProvinceHL.shader`、`RA_SwitchUI.shader`：项目自写（AI 辅助），仅依赖 Unity ShaderLab 内置能力。
-- **界面贴图** `RA_SwitchCard.png`、`RA_SwitchTrack.png`、`RA_SwitchKnob.png`：项目自制（AI 辅助）。
-- **其他贴图**（`RA_ChinaMap.png`、`RA_ChinaProv.png`、`RA_ChinaDist.png`、`RA_WorldMap.png`）：见第 1、2 节，含第三方地图数据，不在 MIT 许可范围。
-- **预览图** `docs/images/preview_many.png`、`preview_world.png`、`switch_closeup.png`：由项目内置 `WorldAudit` 离线渲染生成，其中地图与字体内容同样受第 1、2、3 节约束。
+| 数据/贴图 | 来源 | 年份/标识 | 坐标系与处理 | 衍生关系与分发 |
+|---|---|---|---|---|
+| 中国政区图（省界、国界、南海附图） | 自然资源部标准地图服务（`bzdt.ch.mnr.gov.cn`）公开官方矢量数据 | 下载时的公开版本，以来源站点为准 | 以米制 Albers 等积投影将官方矢量直接栅格化到 4096 级贴图；运行时由 shader 叠加省框与标签 | 仓库 `Assets/RealityAnchor/Textures/RA_ChinaMap.png` 等为项目二次渲染的衍生贴图；原始矢量下载目录 `MapData/gj16/` 不入库 |
+| 中国市界细线 | 阿里云 DataV.GeoAtlas 公开地市边界数据 | 下载时的公开版本 | 作为叠加细线绘制到省级贴图；原始坐标系以来源为准 | 渲染结果体现在仓库贴图与生成脚本 `tools/render_official_cn.py`；原始数据 `MapData/datav/` 不入库 |
+| 世界地图贴图 | 自然资源部标准地图服务公开世界地图《世界地图》 | 审图号 GS(2021)5443 | 栅格图裁剪、缩放与标签坐标整理；未重投影量测 | 仓库 `Assets/RealityAnchor/Textures/RA_WorldMap.png` 为整理后的游戏贴图；原始素材与候选目录 `MapData/worldcand/` 不入库 |
+| 省/市/区县/国家地名表 | 项目内置人工整理表 | 见下 | 仅文本名称与索引，无坐标 | 随仓库源码分发（MIT）后按项目许可使用 |
 
-## 7. 商标与无关联声明
+**地图声明**：上述中国地图、世界地图及其衍生贴图均为**游戏内示意图**，经过简化、缩放、栅格化与引擎采样，不保证边界、地名、比例与官方标准图完全一致；**不构成标准地图，不具备审图号**。任何对外发布或商业使用，请遵守《地图管理条例》等相关规定并自行核对最新标准地图。若权利人认为某张贴图的使用不当，可按第 6 节提交通知，我们会核实并移除或替换。
 
-- **VRChat**、**VRChat SDK**、**Udon**、**UdonSharp**、**VRChat Creator Companion**、**ClientSim** 等名称、标识与相关资产归 **VRChat Inc.** 所有；本项目为第三方爱好者开源项目，**不是 VRChat 官方产品**，与 VRChat Inc. 无任何关联，未获其赞助或背书。
-- **Unity**、**TextMeshPro** 归 **Unity Technologies** 或其关联公司所有。
-- **自然资源部标准地图服务**、**阿里云 DataV.GeoAtlas**、**ipwho.is**、**api.ip.sb**、**纯真 IP 库（zxinc）**、**ipip.net**、**华文楷体**、**Noto Sans CJK**（SIL OFL 1.1）及其他第三方名称、服务与字体分别归各自权利人所有。
-- 本项目对第三方名称的使用仅为说明数据来源、兼容环境与事实性署名，不表示任何授权、合作或背书关系。
+原始矢量与底图数据需从来源站点自行获取，仓库仅保留渲染后的游戏贴图与生成脚本（`tools/render_official_cn.py`）。`docs/images/` 下的预览图均为项目工具的离线渲染结果，不是 VRChat 实机截图。
 
-## 8. 通知与移除
+## 4. 内置数据规模
 
-若权利人认为本仓库中的任何内容（包括第三方地图贴图、数据、代码、文档或 AI 辅助生成/整理的内容）侵犯其合法权益，请通过 GitHub Issues（<https://github.com/zscrcn/ZSCR-RealityAnchor/issues>）提出，作者核实后将及时删除、替换或调整相关内容。
+- **省级条目**：34 项（省、自治区、直辖市、特别行政区）。
+- **中国城市表**：338 条（337 个地级行政区 + 1 个补充县级市条目）。
+- **区县表**：98 条，另有 120 条常见旧称/别名映射；覆盖四个直辖市与部分重点城市，其余区县会回落到所属地级市或省级标签。
+- **世界地图落点**：28 个国家/地区标签落点，覆盖常见访客来源；其余境外 IP 会显示在右侧世界地图的默认区域或国家/地区标签兜底。
 
-## 9. 相关链接
+数据表仅用于游戏内归类与展示，不是官方行政区划代码库，也不保证与最新区划调整同步。
 
-- 自然资源部标准地图服务：<http://bzdt.ch.mnr.gov.cn/>
-- 阿里云 DataV.GeoAtlas：<https://datav.aliyun.com/portal/school/atlas/area_selector>
-- VRChat Creator Companion：<https://vcc.docs.vrchat.com/>
-- VRChat Worlds SDK 文档：<https://creators.vrchat.com/worlds/>
-- ipwho.is：<https://ipwho.is/>
-- api.ip.sb：<https://api.ip.sb/geoip/>
-- 纯真 IP 库：<https://ip.zxinc.org/>
-- ipip.net：<https://myip.ipip.net/>
+## 5. 运行时网络接口与第三方服务
+
+| 接口 | 运营方/来源 | 用途 | 说明 |
+|---|---|---|---|
+| `https://ipwho.is/` | ipwho.is | 第一源定位与 hosting 判断 | 公开免密钥接口；按其服务条款与隐私政策提供 |
+| `https://api.ip.sb/geoip/` | ip.sb（IP.SB） | 第二源定位 | 公开接口；可能限流 |
+| `https://ip.zxinc.org/api.php?type=json` | 纯真 IP 库（zxinc.org） | 第三源定位 | 公开接口；数据更新由站点决定 |
+| `https://myip.ipip.net/` | IPIP.net | 第四源兜底定位 | 公开接口；文本格式返回，由脚本解析 |
+
+- 接口地址配置见 `Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:781-786` 与 `Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:71-94`。
+- 本项目与上述接口运营方无关联、未获其赞助或背书；接口可用性、字段格式与数据准确性不受本项目控制，可能随时变化或中断。
+- 使用这些接口产生的网络请求与第三方数据处理，受各运营方条款约束；本项目无自有服务器，也不代理或中转这些请求。
+
+## 6. 字体与素材授权速查
+
+| 类型 | 名称 | 授权 | 是否可随仓库/安装包分发 |
+|---|---|---|---|
+| 字体 | Noto Sans CJK SC Bold | SIL OFL 1.1 | 可随安装包分发，保留许可文件，不得单独出售 |
+| 字体 | 华文楷体 `SIMKAI.TTF` | 第三方商业/系统字体（未核实具体许可） | 否；使用者自行获取授权 |
+| 编辑器资源 | TMP Essential Resources 最小集 | Unity Companion License | 仅限随 Unity 项目使用的最小集；不得独立分发 |
+| 地图数据与贴图 | 官方矢量渲染图、DataV 市界线、GS(2021)5443 整理贴图 | 来源站点条款 | 随仓库作为游戏示意贴图分发，需保留本声明，不得冒充标准地图 |
+| 代码/着色器/文档 | 本项目自有内容 | MIT | 是，保留版权与许可声明 |
+
+仓库不包含音乐、音效、图标包、商业模型或其它未注明的第三方素材。安装包内也未包含任何额外插件；VRChat SDK 由使用者通过 VCC 自行安装。
+
+## 7. 商标与平台声明
+
+- “VRChat”是 VRChat Inc. 的商标；“Unity”“TextMeshPro”是 Unity Technologies 的商标；“Noto”是 Google LLC 的字体品牌；其它名称归各自权利人所有。
+- 本项目是社区开源项目，**非 VRChat 官方制作，未获 VRChat Inc. 或 Unity Technologies 授权、赞助或背书**。项目名称与文档中提及兼容环境仅用于说明用途，不暗示官方关系。
+- 使用者上传世界或分发本项目时，应遵守 VRChat 服务条款、社区准则及 Unity 许可，不得以官方名义宣传。
+
+## 8. 权利通知、反馈与免责
+
+1. 本项目按「现状」提供，不提供任何明示或默示担保，具体责任限制见 [DISCLAIMER.md](DISCLAIMER.md)。
+2. 若你是第三方素材、字体、地图数据或代码的权利人，认为仓库或 Release 中的内容使用不当，请通过 GitHub Issues（<https://github.com/zscrcn/ZSCR-RealityAnchor/issues>）提交标题以「权利通知」开头的 Issue，附具体文件路径、权利证明与处理诉求；核实后我们会移除、替换或补充署名。
+3. 为避免公开个人联系方式，本项目不公开邮箱或即时通讯账号；所有反馈统一走 GitHub Issues。一般缺陷与功能建议请按 [CONTRIBUTING.md](CONTRIBUTING.md) 提交。
+4. 本 NOTICE 随版本更新；历史 Release 页面保留对应版本的资产与说明。若本文件内容与后续新增第三方组件不一致，以对应版本 Release 附带的说明或本文件最新修订为准。
