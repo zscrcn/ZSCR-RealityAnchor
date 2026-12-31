@@ -14,8 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0
 
 ### Changed
 
-- 按 16 节结构重写 `README.md`，补充安装/配置/使用步骤的源码依据与失败排查。
-- 完善 `DISCLAIMER.md` 与 `NOTICE.md`，补充数据流向、第三方授权、地图声明与权利通知方式。
+- 按 16 节模板重写 `README.md`，补齐每步源码依据、术语解释、示意图标注、统一的功能状态与 AI 辅助说明；同步精简 `README.en.md` 至中文版 60% 以内。
+- 完善 `DISCLAIMER.md` 与 `NOTICE.md`，补充数据流向、第三方授权、地图声明、AI 辅助披露与权利通知方式。
 - 扩充 `.gitignore`，覆盖构建产物、发布包、日志、本地配置、IDE 文件与密钥文件。
 
 ### Fixed
