@@ -30,7 +30,7 @@
   - 汇总有玩家的省份编号写入 `provHl` 材质的 `_Index0.._Index15`（最多同时框 16 个省，全部有玩家的省都框）；
   - 用「渲染指纹」避免每帧无意义刷新文字；指纹中包含槽的 `holder` 是否在房、`OnPlayerLeft` 时作废指纹，防止离场玩家残留。
 - `ToggleMyShow()`：左侧开关交互入口，切换本地玩家占用槽的 `showMe`（默认 `false`），并刷新开关视觉（`UpdateSwitchVisual`）。
-- 调试事件（只打日志不改正式状态 / 或临时演示用）：`DebugRegionTest`、`DebugFourthMatrix`、`DebugExitDemo`、`DebugDistrictDemo`、`DebugDistrictDemoGansu`、`DebugFourthDemo`。
+- 调试事件（只打日志不改正式状态 / 或临时演示用）：测试区域、第四源裁决矩阵、出口标记、区县演示等事件。
 
 ### RAS_PlayerSlot（玩家槽位）
 
@@ -43,7 +43,7 @@
   3. 主源给出的中文地名和坐标互相仲裁（距离 >500 km 的地名弃用；最近城市兜底限制 150 km；最近省份兜底 3000 km）；
   4. 国内（CN）结果进入第三源纯真（`ip.zxinc.org`）中文地名复核；
   5. 纯真没到区县时等待约 6 秒补位后请求第四源 ipip（`myip.ipip.net`）复核地市，按同省校验 + 裁决规则取更可信的一个；
-  6. 区县表匹配（京津沪渝、兰州、白银），最终 `CommitLookup`。
+  6. 区县表匹配（4 个直辖市与部分重点城市），最终 `CommitLookup`。
 - 回调守卫：每次请求记录 `activeUrl`，`OnStringLoadSuccess/Error` 丢弃迟到的旧请求回调，避免超时切源后串源。
 
 ### RAS_Button
@@ -76,7 +76,7 @@
 
 省份编号顺序固定 34 项（`ProvKeys`）：`0 北京 … 3 山西、4 内蒙古、6 吉林、7 黑龙江、8 上海、13 江西、16 湖北、17 湖南、18 广东、20 海南、21 重庆、22 四川、23 贵州、24 云南、25 西藏、26 陕西、27 甘肃、28 青海、30 新疆、31 台湾、32 香港、33 澳门`。
 
-区县表：`MuniRowsBeijing(16)`、`MuniRowsTianjin(16)`、`MuniRowsShanghai(16)`、`MuniRowsChongqing(37)`（含 2025-11 区划调整：江北/渝北 → 两江新区）、`MuniRowsLanzhou(8)`、`MuniRowsBaiyin(5)`，每行含现名与旧称别名，共 98 名 / 120 条别名。
+区县表：4 个直辖市（北京 16、天津 16、上海 16、重庆 37，含 2025-11 区划调整：江北/渝北 → 两江新区）与部分重点城市，每行含现名与旧称别名，共 98 名 / 120 条别名。
 
 ### 贴图通道（`RA_ProvinceHL.shader`）
 
@@ -101,5 +101,5 @@
 | 编译 | `CompileUdonFromBatch` | UdonSharp 编译无诊断错误、无 `Method is not exposed to Udon` |
 | 静态体检 | `RealityAnchorQA.RunFromBatch` | 50 项：层级/缩放/开关碰撞与不重叠/16 槽默认关/程序资产/序列化字段长度/字体缺字=0/贴图尺寸/文案尺寸/遮挡 |
 | 数据自检 | `CityAuditFromBatch`、`CityKeyConflictFromBatch`、`GeoAuditFromBatch` | 338 条坐标落省 0 不符、无重名重键、地名仲裁样本复算一致 |
-| 运行时 | `RAPlayTest.RunFromBatch`（Play 模式 + ClientSim） | 默认 0 行 → 点开关后 1 行「甘肃 白银」框选 27 → 出口标记 → 重庆渝中区 → 兰州城关区 → 第四源白银 → 关开关回 0 行；第四源裁决矩阵 8/8；港澳台+新市名 DebugZx 样本逐条比对 |
+| 运行时 | `RAPlayTest.RunFromBatch`（Play 模式 + ClientSim） | 默认 0 行 → 点开关后 1 行「省 市」并框选对应省份 → 出口标记 → 直辖市到区 → 重点城市到区 → 第四源复核 → 关开关回 0 行；第四源裁决矩阵 8/8；港澳台+新市名 DebugZx 样本逐条比对 |
 | 视觉 | `WorldAudit.*FromBatch` | 渲染 16 人预览、世界图、开关近景、省框选等 PNG |
