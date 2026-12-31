@@ -1,0 +1,37 @@
+# Unity 自动生成目录
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+.vs/
+.idea/
+*.csproj
+*.sln
+*.user
+
+# Builder 运行时生成的资产（源码 / 贴图 / 矢量输入已单独入库，这些由 Unity 重新生成）
+Assets/RealityAnchor/Fonts/
+Assets/RealityAnchor/Materials/
+Assets/RealityAnchor/*.asset
+Assets/RealityAnchor/*.asset.meta
+Assets/RealityAnchor/Textures/*.meta
+Assets/RealityAnchor/Scripts/*.meta
+Assets/RealityAnchor/Editor/*.meta
+Assets/RealityAnchor/Shaders/*.meta
+Assets/RealityAnchor/*.meta
+
+# 第三方私有字体（自行准备）
+*.TTF
+*.ttf
+*.otf
+*.OTF
+
+# 官方矢量数据需自行下载，不入库
+MapData/gj16/
+MapData/datav/
+MapData/worldcand/
+
+# 本仓库只放模块源码与必要资产，Unity 导入时会自动生成 .meta
+*.meta
