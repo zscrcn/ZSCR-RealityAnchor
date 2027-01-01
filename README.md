@@ -85,8 +85,8 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 适合只想把面板放进世界的作者，不需要改源码或准备字体。
 
 1. 按上表准备 Unity **2022.3.22f1**、VCC 创建的 Worlds 工程、VRChat Worlds SDK **3.10.1** 与 TextMeshPro **3.0.6**（依据：`NOTICE.md:15-18`）。
-2. 打开 [Release v1.5.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0)，下载资产 `RealityAnchor_v1.5.0.unitypackage`，拖进 Unity 工程窗口后点击 `Import All`；安装包自带自包含 prefab、运行时脚本、字体与 TMP 最小资源（依据：`CHANGELOG.md:29-30`、`NOTICE.md:23-32`）。
-3. 在 Project 窗口把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进你的世界场景。根节点名为 `[现实锚点]`，整块面板可直接移动或旋转；中国地图面约 2.20 m × 1.568 m，整体约 5.2 m × 1.6 m，世界地图在右、显示开关在左（依据：`docs/ARCHITECTURE.md:10-15`、`Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:885-901`）。
+2. 打开 [Release v1.5.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0)，下载资产 `RealityAnchor_v1.5.0.unitypackage`，拖进 Unity 工程窗口后点击 `Import All`；安装包自带自包含 prefab、运行时脚本、字体与 TMP 最小资源（依据：`CHANGELOG.md:31-32`、`NOTICE.md:23-32`）。
+3. 在 Project 窗口把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进你的世界场景。根节点名为 `[现实锚点]`，整块面板可直接移动或旋转；中国地图面约 2.20 m × 1.568 m，整体约 5.2 m × 1.6 m，世界地图在右、显示开关在左（依据：`docs/ARCHITECTURE.md:10-15`、`Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:921-937`）。
 4. 按 VRChat SDK 的通常流程执行 **Build & Upload**（构建并上传世界）。预期结果：SDK 控制面板完成上传，Console 没有 `error CS` 编译错误（依据：`NOTICE.md:17`）。
 5. 进入房间后，每位玩家在 VRChat 设置中开启「允许不受信任的链接 / Allow Untrusted URLs」，再点击面板左侧「显示我的位置」。预期结果：自己的槽位开始查询，地图上出现本省框选与「省 市 · 玩家 ID」标签（依据：`Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:71-94`、`RAS_LocationPanel.cs:1117`、`RAS_PlayerSlot.cs:35`）。
 
@@ -95,19 +95,19 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 | 现象 | 可能原因 | 处理方式 |
 |---|---|---|
 | 导入后文字不显示或材质变粉 | TMP 版本不匹配或有旧版 TextMeshPro 冲突 | 确认使用 TMP 3.0.6；其它 TMP 版本未验证（`NOTICE.md:18`） |
-| 显示「定位失败」或无结果 | 未开启不受信任链接、接口不可访问，或 16 个槽位已满 | 先在 VRChat 开启不受信任链接；检查网络；确认房间内少于 16 人（`RealityAnchorBuilder.cs:682`、`:781-786`） |
-| 点击开关没反应 | 开关的碰撞体 `BoxCollider` 或 `RAS_Button` 被删掉 | 保留开关对象上的碰撞体与 `RAS_Button` 组件（`RealityAnchorBuilder.cs:844-850`） |
+| 显示「定位失败」或无结果 | 未开启不受信任链接、接口不可访问，或 16 个槽位已满 | 先在 VRChat 开启不受信任链接；检查网络；确认房间内少于 16 人（`RealityAnchorBuilder.cs:718`、`:817-822`） |
+| 点击开关没反应 | 开关的碰撞体 `BoxCollider` 或 `RAS_Button` 被删掉 | 保留开关对象上的碰撞体与 `RAS_Button` 组件（`RealityAnchorBuilder.cs:880-886`） |
 | 别人看不到我的位置 | 其他玩家未各自打开开关或未开启不受信任链接 | 每位玩家都需要自行打开开关并允许不受信任链接（`RAS_PlayerSlot.cs:13-35`） |
 | 玩家离场后标签还在 | 旧版本或场景被手动改动 | 使用 v1.5.0 成品包；面板会在离场时释放槽位并重排（`RAS_LocationPanel.cs:1110-1115`） |
 
 ### 成品安装包里有什么
 
-`RealityAnchor_v1.5.0.unitypackage` 是自包含安装包，共 49 个文件；导入后不需要再手动配置字体或 Udon 程序（依据：`CHANGELOG.md:29-30`）。主要内容包括：
+`RealityAnchor_v1.5.0.unitypackage` 是自包含安装包，共 49 个文件；导入后不需要再手动配置字体或 Udon 程序（依据：`CHANGELOG.md:31-32`）。主要内容包括：
 
 | 内容 | 作用 | 依据 |
 |---|---|---|
 | `Assets/RealityAnchor/RealityAnchor.prefab` | 整块面板：底板、中国地图、省框选层、世界地图、位置文字与显示开关 | `docs/ARCHITECTURE.md:8-15` |
-| 运行时脚本与 Udon 程序资产 | 面板主控、玩家槽位、按钮交互与同步逻辑 | `CHANGELOG.md:29`、`docs/ARCHITECTURE.md:20-55` |
+| 运行时脚本与 Udon 程序资产 | 面板主控、玩家槽位、按钮交互与同步逻辑 | `CHANGELOG.md:31`、`docs/ARCHITECTURE.md:20-55` |
 | 材质、贴图与 Shader | 地图显示、省份框选、开关卡片外观 | `docs/ARCHITECTURE.md:81-86` |
 | `PackageFonts/` 字体目录 | Noto Sans CJK SC Bold 预烘 TMP 字体、材质与 OFL 许可文本 | `NOTICE.md:23-32` |
 | TMP Essential Resources 最小集 | 让干净 Unity 工程也能生成 TextMeshPro 文字网格 | `NOTICE.md:23-32` |
@@ -119,10 +119,10 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 适合需要修改面板布局、数据表、定位规则或重新生成贴图的开发者。源码构建不会自动替你安装字体和第三方素材，请先阅读 `NOTICE.md`。
 
-1. 把仓库的 `Assets/RealityAnchor` 复制到你的 Unity 工程 `Assets/RealityAnchor`，并把 `MapData/china_polys.txt`、`MapData/china_prov.txt`、`MapData/prov_anchors.txt` 放到工程根目录 `MapData/`（与 `Assets/` 平级）（依据：`Assets/RealityAnchor/Editor/RAMapTexture.cs:72-76`、`RealityAnchorBuilder.cs:594,606`）。
-2. 准备一个合法授权的中文 TTF，放到 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`，或修改 `Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:1031` 的 `FontSrcPath` 指向你的字体；输出路径由 `RaFontPath` 指定（依据：`RealityAnchorBuilder.cs:1031-1032`）。仓库不提供该商业字体，请自行取得授权，或把字体替换为已授权字体（如项目成品包使用的 Noto 系列）。
+1. 把仓库的 `Assets/RealityAnchor` 复制到你的 Unity 工程 `Assets/RealityAnchor`，并把 `MapData/china_polys.txt`、`MapData/china_prov.txt`、`MapData/prov_anchors.txt` 放到工程根目录 `MapData/`（与 `Assets/` 平级）（依据：`Assets/RealityAnchor/Editor/RAMapTexture.cs:72-76`、`RealityAnchorBuilder.cs:630,642`）。
+2. 准备一个合法授权的中文 TTF，放到 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`，或修改 `Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:1067` 的 `FontSrcPath` 指向你的字体；输出路径由 `RaFontPath` 指定（依据：`RealityAnchorBuilder.cs:1067-1068`）。仓库不提供该商业字体，请自行取得授权，或把字体替换为已授权字体（如项目成品包使用的 Noto 系列）。
 3. 修改 Builder 的场景路径常量 `ScenePath`，默认值为 `Assets/Scenes/VRCDefaultWorldScene.unity`（依据：`RealityAnchorBuilder.cs:17`）。
-4. 打开该场景，执行菜单 **工具 → 现实锚点 → 生成面板到博物馆场景**（`RealityAnchorBuilder.cs:384`），或在命令行运行批处理入口 `RealityAnchorBuilder.BuildFromBatch`（`RealityAnchorBuilder.cs:396`）：
+4. 打开该场景，执行菜单 **工具 → 现实锚点 → 生成面板到博物馆场景**（`RealityAnchorBuilder.cs:420`），或在命令行运行批处理入口 `RealityAnchorBuilder.BuildFromBatch`（`RealityAnchorBuilder.cs:432`）：
 
 ```powershell
 & "C:\Program Files\Unity\Hub\Editor\2022.3.22f1\Editor\Unity.exe" `
@@ -130,25 +130,25 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
   -executeMethod RealityAnchorBuilder.BuildFromBatch -quit -logFile build.log
 ```
 
-5. 预期日志包含 `[RA] 生成完成` 且没有 `error CS`（依据：`RealityAnchorBuilder.cs:873-877`）。Builder 会读取 `MapData`、预烘字体、创建底板/地图/16 个槽位/开关并保存场景（依据：`docs/ARCHITECTURE.md:88-95`）。
+5. 预期日志包含 `[RA] 生成完成` 且没有 `error CS`（依据：`RealityAnchorBuilder.cs:909-913`）。Builder 会读取 `MapData`、预烘字体、创建底板/地图/16 个槽位/开关并保存场景（依据：`docs/ARCHITECTURE.md:88-95`）。
 6. 生成后按路线 A 第 4、5 步构建并上传世界，进入房间后开启不受信任链接再点击开关。
 
 **常见失败排查：**
 
 | 现象 | 可能原因 | 处理方式 |
 |---|---|---|
-| 菜单里找不到「现实锚点」 | Editor 脚本有编译错误，或脚本未导入 | 先看 Console 编译错误并解决（`RealityAnchorBuilder.cs:384`、`:426`） |
-| 日志出现 `[RA树] 场景里找不到 [现实锚点]` | 尚未运行 Builder 或根节点被改名 | 重新运行 Builder 生成面板（`RealityAnchorBuilder.cs:524-528`） |
-| 字体报错或缺字 | `FontSrcPath` 指向的字体不存在、无授权或不含所需汉字 | 修改 `FontSrcPath` 指向合法 TTF 后重新运行 Builder（`RealityAnchorBuilder.cs:1031-1032`） |
-| 找不到 `MapData` 数据 | 三个数据文件未放到工程根目录 `MapData/` | 按第 1 步补齐文件（`RAMapTexture.cs:72-76`、`RealityAnchorBuilder.cs:594,606`） |
-| UdonSharp 编译失败 | Udon 暴露接口限制或脚本语法错误 | 运行 `RealityAnchorBuilder.CompileUdonFromBatch`（`RealityAnchorBuilder.cs:426`）并根据日志修复 |
+| 菜单里找不到「现实锚点」 | Editor 脚本有编译错误，或脚本未导入 | 先看 Console 编译错误并解决（`RealityAnchorBuilder.cs:420`、`:462`） |
+| 日志出现 `[RA树] 场景里找不到 [现实锚点]` | 尚未运行 Builder 或根节点被改名 | 重新运行 Builder 生成面板（`RealityAnchorBuilder.cs:560-564`） |
+| 字体报错或缺字 | `FontSrcPath` 指向的字体不存在、无授权或不含所需汉字 | 修改 `FontSrcPath` 指向合法 TTF 后重新运行 Builder（`RealityAnchorBuilder.cs:1067-1068`） |
+| 找不到 `MapData` 数据 | 三个数据文件未放到工程根目录 `MapData/` | 按第 1 步补齐文件（`RAMapTexture.cs:72-76`、`RealityAnchorBuilder.cs:630,642`） |
+| UdonSharp 编译失败 | Udon 暴露接口限制或脚本语法错误 | 运行 `RealityAnchorBuilder.CompileUdonFromBatch`（`RealityAnchorBuilder.cs:462`）并根据日志修复 |
 
 ### 上传前检查清单
 
 - [ ] Unity 版本为 2022.3.22f1，工程是 VCC Worlds 工程，SDK 为 3.10.1，TMP 为 3.0.6（`NOTICE.md:15-18`）。
 - [ ] 面板已在测试世界验证：默认不显示任何人，打开开关后显示，关闭开关后隐藏（`RAS_PlayerSlot.cs:35`、`RAS_LocationPanel.cs:1117`）。
 - [ ] 已在测试房间验证玩家离场后标签消失；如做多人测试，至少用两个账号确认互相可见（`RAS_LocationPanel.cs:1110-1115`）。
-- [ ] 已在世界说明中提醒玩家开启 VRChat 的「允许不受信任的链接」，并说明定位只能到网络出口（`RealityAnchorBuilder.cs:781-786`）。
+- [ ] 已在世界说明中提醒玩家开启 VRChat 的「允许不受信任的链接」，并说明定位只能到网络出口（`RealityAnchorBuilder.cs:817-822`）。
 - [ ] 已阅读 `DISCLAIMER.md` 与 `NOTICE.md`，没有删掉非官方声明、地图示意图声明或第三方授权说明。
 
 ## 配置说明
@@ -157,14 +157,14 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 | 配置项 | 类型 | 默认值 | 是否必填 | 说明 |
 |---|---|---|---|---|
-| `[现实锚点]` 根节点 Transform | Unity Transform | 成品包默认：位置 (0,0,0)、Y 旋转 180°、缩放 1 | 是 | 拖入场景后整体移动或旋转；面板布局尺寸见 `RealityAnchorBuilder.cs:885-901` |
+| `[现实锚点]` 根节点 Transform | Unity Transform | 成品包默认：位置 (0,0,0)、Y 旋转 180°、缩放 1 | 是 | 拖入场景后整体移动或旋转；面板布局尺寸见 `RealityAnchorBuilder.cs:921-937` |
 | `RAS_PlayerSlot.showMe` | bool，`[UdonSynced]` 同步字段 | `false` | 运行时由玩家点击开关 | 控制该槽位是否查询并显示位置；不要改成默认 `true`（`RAS_PlayerSlot.cs:35`） |
-| `RAS_PlayerSlot.apiUrl` / `apiUrl2` / `apiUrl3` / `apiUrl4` | `VRCUrl` | 四个公开 IP 接口（见下表） | 是 | 由 Builder 填入；修改需改槽位字段或 Builder 常量，`VRCUrl` 不能在运行时拼接（`RAS_PlayerSlot.cs:71-94`、`RealityAnchorBuilder.cs:781-786`） |
-| 玩家槽位数量 | Builder 常量 `SlotCount` | 16 | 固定 | 房间内最多同时显示 16 人；改动需重新生成 prefab（`RealityAnchorBuilder.cs:682`） |
+| `RAS_PlayerSlot.apiUrl` / `apiUrl2` / `apiUrl3` / `apiUrl4` | `VRCUrl` | 四个公开 IP 接口（见下表） | 是 | 由 Builder 填入；修改需改槽位字段或 Builder 常量，`VRCUrl` 不能在运行时拼接（`RAS_PlayerSlot.cs:71-94`、`RealityAnchorBuilder.cs:817-822`） |
+| 玩家槽位数量 | Builder 常量 `SlotCount` | 16 | 固定 | 房间内最多同时显示 16 人；改动需重新生成 prefab（`RealityAnchorBuilder.cs:718`） |
 | `RAS_LocationPanel.selfTest` | bool | `false` | 否 | 打开后输出 `[RA自检]` 调试日志，正式上传保持关闭（`RAS_LocationPanel.cs:80`） |
-| `FontSrcPath` / `RaFontPath` | string 常量 | `SIMKAI.TTF` / `RA_SIMKAI SDF.asset` | 源码构建必填 | 仅源码 Builder 使用；成品包使用预烘 Noto 字体资产（`RealityAnchorBuilder.cs:1031-1032`） |
+| `FontSrcPath` / `RaFontPath` | string 常量 | `SIMKAI.TTF` / `RA_SIMKAI SDF.asset` | 源码构建必填 | 仅源码 Builder 使用；成品包使用预烘 Noto 字体资产（`RealityAnchorBuilder.cs:1067-1068`） |
 | `ScenePath` | string 常量 | `Assets/Scenes/VRCDefaultWorldScene.unity` | 源码构建必填 | Builder 默认打开的场景路径，按你的工程修改（`RealityAnchorBuilder.cs:17`） |
-| `RootName` | string 常量 | `[现实锚点]` | 源码构建固定 | Builder 查找与创建面板根节点时使用；改名会触发找不到根节点（`RealityAnchorBuilder.cs:20`、`:524-528`） |
+| `RootName` | string 常量 | `[现实锚点]` | 源码构建固定 | Builder 查找与创建面板根节点时使用；改名会触发找不到根节点（`RealityAnchorBuilder.cs:20`、`:560-564`） |
 
 **四个默认 IP 接口：**
 
@@ -175,13 +175,13 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 | 第三源 | 纯真 IP 库 | `https://ip.zxinc.org/api.php?type=json` | 国内城市与区县中文地名复核 |
 | 第四源 | ipip.net | `https://myip.ipip.net/` | 纯真未到区县时的地市复核 |
 
-四个地址的来源与顺序见 `docs/LOCATION-PIPELINE.md:7-14`，代码内默认值见 `RealityAnchorBuilder.cs:781-786`。四个域名均不在 VRChat 默认信任列表内，玩家必须开启「允许不受信任的链接」（`docs/LOCATION-PIPELINE.md:14`）。
+四个地址的来源与顺序见 `docs/LOCATION-PIPELINE.md:7-14`，代码内默认值见 `RealityAnchorBuilder.cs:817-822`。四个域名均不在 VRChat 默认信任列表内，玩家必须开启「允许不受信任的链接」（`docs/LOCATION-PIPELINE.md:14`）。
 
 **配置注意事项：**
 
 - 修改接口地址前，确认新接口无需密钥、返回格式能被当前解析器读取，并同步更新 `docs/LOCATION-PIPELINE.md`、`NOTICE.md` 与 `DISCLAIMER.md` 中的第三方接口说明。
 - 不要通过修改 prefab 来绕过 `showMe` 默认关闭逻辑；如果确实需要改默认状态，请同步更新文档并评估隐私影响（`RAS_PlayerSlot.cs:35`）。
-- 16 人上限与 `SlotCount` 绑定；增加槽位还要考虑文字对象、标签分组数组、省份高亮索引和 Udon 同步字段容量（`RealityAnchorBuilder.cs:682`、`RAS_LocationPanel.cs:142-143`）。
+- 16 人上限与 `SlotCount` 绑定；增加槽位还要考虑文字对象、标签分组数组、省份高亮索引和 Udon 同步字段容量（`RealityAnchorBuilder.cs:718`、`RAS_LocationPanel.cs:142-143`）。
 
 ### 运行时同步字段
 
@@ -199,7 +199,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 ### 开关交互流程
 
-1. 左侧开关对象带有 `BoxCollider` 与 `RAS_Button`，`RAS_Button` 的 `target` 指向面板，`eventName` 为 `ToggleMyShow`（依据：`RealityAnchorBuilder.cs:844-850`）。
+1. 左侧开关对象带有 `BoxCollider` 与 `RAS_Button`，`RAS_Button` 的 `target` 指向面板，`eventName` 为 `ToggleMyShow`（依据：`RealityAnchorBuilder.cs:880-886`）。
 2. 玩家点击后进入 `ToggleMyShow()`；如果本地玩家还没有槽位，会先调用 `ClaimSlot()` 抢空槽，再切换自己的 `showMe` 并刷新开关视觉（依据：`RAS_LocationPanel.cs:1117-1138`、`:1173-1179`）。
 3. 槽位所有权变更不是立刻生效，代码通过延迟调用 `ApplyPendingToggle()` 与 `ApplyToggle()` 处理异步所有权确认，避免设置同步字段时因不是 Owner 而静默失败（依据：`RAS_LocationPanel.cs:1127-1168`）。
 4. 关闭开关后 `showMe` 变回 `false`，面板隐藏该玩家标签；玩家离场时释放槽位并作废渲染指纹（依据：`RAS_LocationPanel.cs:1158-1168`、`:1110-1115`）。
@@ -208,7 +208,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 ### 最小可用：直接摆放成品包
 
-1. 从 Release 下载 `RealityAnchor_v1.5.0.unitypackage` 并 `Import All`（`CHANGELOG.md:29-30`）。
+1. 从 Release 下载 `RealityAnchor_v1.5.0.unitypackage` 并 `Import All`（`CHANGELOG.md:31-32`）。
 2. 把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进世界场景，摆到玩家出生点附近；不需要改 Inspector 或填写配置。
 3. 执行 VRChat SDK 的 **Build & Upload**（`NOTICE.md:17`）。
 4. 进入房间，在 VRChat 设置中开启「允许不受信任的链接」，点击面板左侧「显示我的位置」；预期本省被框选，并出现「省 市 · 玩家 ID」标签（`RAS_PlayerSlot.cs:35`、`RAS_LocationPanel.cs:1117`）。
@@ -224,7 +224,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 & "C:\Program Files\Unity\Hub\Editor\2022.3.22f1\Editor\Unity.exe" -batchmode -projectPath "D:\YourVRCWorld" -executeMethod RealityAnchorQA.GeoAuditFromBatch -quit -logFile geo.log
 ```
 
-入口位置：`RealityAnchorBuilder.cs:426`、`RealityAnchorQA.cs:26`、`RealityAnchorQA.cs:545`、`RealityAnchorQA.cs:435`。预期结果：UdonSharp 编译无诊断错误，QA 场景体检无失败项，城市坐标落省无错误，地名仲裁样本与期望一致。若失败，先检查 `MapData` 文件是否齐全、字体是否缺字，再根据日志中的 `[QA]` 行定位（依据：`docs/ARCHITECTURE.md:99-105`）。仓库记录的历史基线为：城市归属缺失 0、字体缺字 0、338 条城市落省不符 0、第四源裁决矩阵 8/8（依据：`docs/LOCATION-PIPELINE.md:107-113`；该基线是历史记录，本次文档更新未重新运行）。
+入口位置：`RealityAnchorBuilder.cs:462`、`RealityAnchorQA.cs:26`、`RealityAnchorQA.cs:545`、`RealityAnchorQA.cs:435`。预期结果：UdonSharp 编译无诊断错误，QA 场景体检无失败项，城市坐标落省无错误，地名仲裁样本与期望一致。若失败，先检查 `MapData` 文件是否齐全、字体是否缺字，再根据日志中的 `[QA]` 行定位（依据：`docs/ARCHITECTURE.md:99-105`）。仓库记录的历史基线为：城市归属缺失 0、字体缺字 0、338 条城市落省不符 0、第四源裁决矩阵 8/8（依据：`docs/LOCATION-PIPELINE.md:107-113`；该基线是历史记录，本次文档更新未重新运行）。
 
 ### 三个典型使用场景
 
@@ -241,15 +241,15 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 3. **多人互见**：用两个账号进入同一测试世界，两个账号分别打开开关，确认双方都能看到对方标签；让其中一个账号离开，确认其标签被清理（`RAS_LocationPanel.cs:1110-1115`、`docs/ARCHITECTURE.md:26-31`）。
 4. **同城/同省分组**：用同一出口或相近出口的账号打开开关，确认标签按省、市、区县、出口状态分组并错行，不互相覆盖（`docs/ARCHITECTURE.md:26-30`）。
 5. **出口提示**：在有加速器或机房出口的网络下测试时，确认名字后出现「（出口）」且显示在合理的地图区域；没有机房标记的代理可能不会出现该提示，这是已知限制（`RAS_PlayerSlot.cs:347-358`）。
-6. **满员与离场**：如条件允许，确认 16 个槽位占满后不会新增第 17 行，且有人离场后新玩家可以重新占槽（`RealityAnchorBuilder.cs:682`）。
+6. **满员与离场**：如条件允许，确认 16 个槽位占满后不会新增第 17 行，且有人离场后新玩家可以重新占槽（`RealityAnchorBuilder.cs:718`）。
 7. **日志检查**：测试期间若需把日志发到 Issue，请先删除完整 IP、个人路径与玩家隐私信息；不要把未脱敏的 `Player.log` 直接公开（`DISCLAIMER.md:53-66`）。
 
 ### 二次开发建议
 
-- **改布局或尺寸**：调整 `RealityAnchorBuilder.cs:885-901` 里的地图宽度、间距与开关尺寸常量后重新生成 prefab；不要只改场景实例，否则下次运行 Builder 会被覆盖（依据：`docs/ARCHITECTURE.md:88-95`）。
+- **改布局或尺寸**：调整 `RealityAnchorBuilder.cs:921-937` 里的地图宽度、间距与开关尺寸常量后重新生成 prefab；不要只改场景实例，否则下次运行 Builder 会被覆盖（依据：`docs/ARCHITECTURE.md:88-95`）。
 - **改地图数据**：更新 `MapData/` 后先运行 `RAMapTexture.RunFromBatch` 生成贴图与锚点（`RAMapTexture.cs:68`），再运行 Builder。
-- **改字体**：源码 Builder 默认读取 `SIMKAI.TTF`，请换成合法授权的字体，或使用成品包内置的 Noto 方案并保留 OFL 许可文件（`RealityAnchorBuilder.cs:1031-1032`、`NOTICE.md:23-32`）。
-- **加玩家槽位**：需要同时改槽位数量、标签池、同步字段和压力测试；当前版本固定 16 人，不建议在未验证的情况下直接改大（`RealityAnchorBuilder.cs:682`）。
+- **改字体**：源码 Builder 默认读取 `SIMKAI.TTF`，请换成合法授权的字体，或使用成品包内置的 Noto 方案并保留 OFL 许可文件（`RealityAnchorBuilder.cs:1067-1068`、`NOTICE.md:23-32`）。
+- **加玩家槽位**：需要同时改槽位数量、标签池、同步字段和压力测试；当前版本固定 16 人，不建议在未验证的情况下直接改大（`RealityAnchorBuilder.cs:718`）。
 
 ## 工作原理与目录结构
 
@@ -289,7 +289,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 ### 数据覆盖
 
-- 省级条目 34 个，中国城市表 338 条（337 个地级行政区 + 1 个补充县级市条目），区县表 98 条并带 120 条旧称别名，覆盖 4 个直辖市与部分重点城市；世界地图有 28 个国家/地区标签落点（依据：`NOTICE.md:51-56`）。
+- 省级条目 34 个，中国城市表 338 条（337 个地级行政区 + 1 个补充县级市条目），区县表 98 条并带 120 条旧称别名，覆盖 4 个直辖市与部分重点城市；世界地图有 120 个国家/地区标签落点（原有 28 个，新增 92 个；依据：`NOTICE.md:51-56`）。
 - 城市表与区县表以 Builder 序列化数组写入面板；未收录的区县会回落到所属地级市或省级标签，不保证与最新行政区划调整同步（`docs/ARCHITECTURE.md:70-79`、`NOTICE.md:51-56`）。
 - 中国地图为自然资源部标准地图服务公开矢量数据二次渲染，市界细线参考公开数据；世界地图为 GS(2021)5443 整理贴图；二者均为游戏内示意图，不构成标准地图，不具备审图号（`NOTICE.md:38-47`）。
 
@@ -300,7 +300,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 - `RA_ChinaDist.png`：保存到省界的距离与省内最大距离，`DistScale = 4.0`，用于框线宽度与转角计算（依据：`docs/ARCHITECTURE.md:85`）。
 - `RA_WorldMap.png`：右侧世界地图贴图，原图约 4096 × 2544；境外与出口玩家按国家/地区落点显示（依据：`docs/ARCHITECTURE.md:13`、`docs/LOCATION-PIPELINE.md:24`）。
 - 面板材质通过 `_Index0.._Index15` 指定需要框选的省份编号，空白值为 `-100`；最多同时高亮 16 个省份，也就是所有有玩家且打开开关的省份（依据：`docs/ARCHITECTURE.md:86`、`RAS_LocationPanel.cs:1080-1089`）。
-- 左侧开关卡片与滑块由 `RA_SwitchUI.shader` 绘制圆角与开关状态；开关的点击交互由 `RAS_Button` 转发到面板事件（依据：`docs/ARCHITECTURE.md:86`、`RealityAnchorBuilder.cs:844-850`）。
+- 左侧开关卡片与滑块由 `RA_SwitchUI.shader` 绘制圆角与开关状态；开关的点击交互由 `RAS_Button` 转发到面板事件（依据：`docs/ARCHITECTURE.md:86`、`RealityAnchorBuilder.cs:880-886`）。
 
 ### 维护数据表时的注意点
 
@@ -314,7 +314,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 | 层级 | 入口 | 作用 | 依据 |
 |---|---|---|---|
-| Udon 编译 | `RealityAnchorBuilder.CompileUdonFromBatch` | 检查 UdonSharp 编译诊断与未暴露给 Udon 的方法 | `RealityAnchorBuilder.cs:426` |
+| Udon 编译 | `RealityAnchorBuilder.CompileUdonFromBatch` | 检查 UdonSharp 编译诊断与未暴露给 Udon 的方法 | `RealityAnchorBuilder.cs:462` |
 | 场景体检 | `RealityAnchorQA.RunFromBatch` | 检查层级、缩放、开关碰撞、16 槽默认关闭、字体缺字、贴图与遮挡等 | `RealityAnchorQA.cs:26` |
 | 地名复算 | `RealityAnchorQA.GeoAuditFromBatch` | 复算地名仲裁与错标纠正样本 | `RealityAnchorQA.cs:435` |
 | 城市落省 | `RealityAnchorQA.CityAuditFromBatch`、`CityKeyConflictFromBatch` | 检查城市坐标是否落在期望省份、英文键是否冲突 | `RealityAnchorQA.cs:545`、`:577` |
@@ -357,16 +357,16 @@ ZSCR-RealityAnchor/
 ## FAQ
 
 **Q1：进房后为什么看不到任何位置？**  
-开关默认关闭，而且每位玩家必须自己开启 VRChat 的「允许不受信任的链接」并点击「显示我的位置」；面板不会替玩家自动打开（`RAS_PlayerSlot.cs:35`、`RealityAnchorBuilder.cs:781-786`）。
+开关默认关闭，而且每位玩家必须自己开启 VRChat 的「允许不受信任的链接」并点击「显示我的位置」；面板不会替玩家自动打开（`RAS_PlayerSlot.cs:35`、`RealityAnchorBuilder.cs:817-822`）。
 
 **Q2：为什么显示「定位失败」或长时间没有结果？**  
-常见原因是未开启不受信任链接、四个公开接口临时不可用、网络无法访问接口，或者同房间 16 个槽位已被占满。可以先确认设置与人数，再查看 Console 日志（`RealityAnchorBuilder.cs:682`、`NOTICE.md:60-70`）。
+常见原因是未开启不受信任链接、四个公开接口临时不可用、网络无法访问接口，或者同房间 16 个槽位已被占满。可以先确认设置与人数，再查看 Console 日志（`RealityAnchorBuilder.cs:718`、`NOTICE.md:60-70`）。
 
 **Q3：开了加速器，为什么显示的是别的地方？**  
 IP 定位只能到网络出口所在地；共享出口、NAT、校园网/公司网、代理、VPN 与游戏加速器都会让结果落到出口城市或国家。主源报告机房/托管出口时会加「（出口）」标记，但不保证覆盖所有代理（`RAS_PlayerSlot.cs:347-358`、`docs/LOCATION-PIPELINE.md:118-119`）。
 
 **Q4：为什么最多只能显示 16 个人？**  
-当前版本用 16 个固定槽位、16 个中国图文字对象、16 个世界图文字对象和最多 16 个省份高亮索引；超过 16 人没有空槽，需要重新设计并验证同步与布局（`RealityAnchorBuilder.cs:682`、`docs/ARCHITECTURE.md:24-30`）。
+当前版本用 16 个固定槽位、16 个中国图文字对象、16 个世界图文字对象和最多 16 个省份高亮索引；超过 16 人没有空槽，需要重新设计并验证同步与布局（`RealityAnchorBuilder.cs:718`、`docs/ARCHITECTURE.md:24-30`）。
 
 **Q5：同城、同省的人很多时标签会重叠吗？**  
 面板会按省、市、区县、出口状态分组，同城/同区县合并，同省或同国家错行排布；不需要玩家手动调整（`docs/ARCHITECTURE.md:26-30`、`RAS_LocationPanel.cs:619`）。
@@ -375,10 +375,10 @@ IP 定位只能到网络出口所在地；共享出口、NAT、校园网/公司�
 VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间保留约 6 秒间隔，单跳超时 15 秒。16 人同时进房时请求会排队，最坏情况下个别玩家要等下一跳超时后重试才出结果（`docs/LOCATION-PIPELINE.md:120`、`RAS_PlayerSlot.cs:132`、`:216`）。
 
 **Q7：源码构建找不到场景或报字体错误怎么办？**  
-检查 `ScenePath`（`RealityAnchorBuilder.cs:17`）和 `FontSrcPath`（`RealityAnchorBuilder.cs:1031-1032`）；场景路径要指向你的世界场景，字体要使用合法授权且包含面板所需汉字的 TTF。修改后重新运行 Builder（`RealityAnchorBuilder.cs:384`、`:396`）。
+检查 `ScenePath`（`RealityAnchorBuilder.cs:17`）和 `FontSrcPath`（`RealityAnchorBuilder.cs:1067-1068`）；场景路径要指向你的世界场景，字体要使用合法授权且包含面板所需汉字的 TTF。修改后重新运行 Builder（`RealityAnchorBuilder.cs:420`、`:432`）。
 
 **Q8：导入成品包后文字不显示、材质变粉或开关没反应？**  
-确认 Unity 2022.3.22f1、TMP 3.0.6 且没有旧版 TextMeshPro 冲突；不要删除开关上的 `BoxCollider` 与 `RAS_Button`。成品包已内置 TMP 最小资源，其它 TMP 版本未验证（`NOTICE.md:18`、`RealityAnchorBuilder.cs:844-850`）。
+确认 Unity 2022.3.22f1、TMP 3.0.6 且没有旧版 TextMeshPro 冲突；不要删除开关上的 `BoxCollider` 与 `RAS_Button`。成品包已内置 TMP 最小资源，其它 TMP 版本未验证（`NOTICE.md:18`、`RealityAnchorBuilder.cs:880-886`）。
 
 **Q9：可以用于 Quest / Android 或其它 Unity、SDK 版本吗？**  
 未验证且不承诺。当前只验证过 PC 端 Windows 上的 Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 + TMP 3.0.6（`NOTICE.md:15-18`）。
@@ -407,10 +407,10 @@ VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间�
 
 - **只到 IP 级别**：不提供 GPS、基站或实名定位；共享出口、NAT、基站、校园网、公司网络、云游戏、代理与加速器都会让位置落到出口所在地，不保证准确率（`docs/LOCATION-PIPELINE.md:118-120`）。
 - **必须开启不受信任链接**：四个查询接口域名不在 VRChat 默认信任列表内，玩家需要开启「允许不受信任的链接」，并自行评估该设置的安全影响（`docs/LOCATION-PIPELINE.md:14`、`DISCLAIMER.md:70-71`）。
-- **16 人上限**：槽位数量固定为 16，超过 16 名玩家时无法显示新增玩家（`RealityAnchorBuilder.cs:682`）。
+- **16 人上限**：槽位数量固定为 16，超过 16 名玩家时无法显示新增玩家（`RealityAnchorBuilder.cs:718`）。
 - **请求限流与延迟**：同一客户端请求间隔约 6 秒、单跳超时 15 秒；16 人同时进房时可能排队或触发重试（`docs/LOCATION-PIPELINE.md:120`）。
 - **接口不保证长期可用**：四个公开接口由第三方运营，可能限流、改字段、停止服务或调整许可；本项目不提供自有代理或兜底服务器（`docs/LOCATION-PIPELINE.md:7-14`、`DISCLAIMER.md:24`）。
-- **数据覆盖有限**：中国城市表 338 条、区县表 98 条 / 120 条别名，未收录的县级市和区县会回落；不保证与最新区划调整同步（`NOTICE.md:51-56`）。
+- **数据覆盖有限**：中国城市表 338 条、区县表 98 条 / 120 条别名，未收录的县级市和区县会回落；世界地图仅内置 120 个主要国家/地区落点，未收录地区会回落，且不保证与最新区划调整同步（`NOTICE.md:51-56`）。
 - **地图为示意图**：中国地图、世界地图均为二次渲染/整理的示意贴图，不构成标准地图，不具备审图号；边界、比例与地名可能与官方标准图存在差异（`NOTICE.md:38-47`）。
 - **平台与版本范围有限**：只验证 PC 端 Windows 上的 Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 + TMP 3.0.6；Quest/Android 与其他版本未验证（`NOTICE.md:15-18`）。
 - **源码自动化未覆盖真实多人房间**：仓库的 Play 模式测试基于 ClientSim 单客户端时间线，真实 VRChat 多人同房仍需作者用多账号实测（`docs/LOCATION-PIPELINE.md:114`）。
@@ -420,7 +420,7 @@ VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间�
 
 | 环境 | 状态 | 依据 |
 |---|---|---|
-| Windows + Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 + TMP 3.0.6 | 已验证（仓库记录与成品包验证使用此组合） | `NOTICE.md:15-18`、`CHANGELOG.md:40-42` |
+| Windows + Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 + TMP 3.0.6 | 已验证（仓库记录与成品包验证使用此组合） | `NOTICE.md:15-18`、`CHANGELOG.md:42-44` |
 | macOS / Linux 编辑器 | 未验证 | `NOTICE.md:15-18` |
 | Quest / Android 独立端 | 未验证，不承诺 | `NOTICE.md:15-18` |
 | 其它 Unity 或 VRChat SDK 版本 | 未验证，不承诺 | `NOTICE.md:15-18` |
@@ -440,7 +440,7 @@ VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间�
 
 - **运行环境**：Unity 2022.3.22f1、VRChat Creator Companion、VRChat Worlds SDK 3.10.1（UdonSharp）、TextMeshPro 3.0.6（`NOTICE.md:15-18`）。
 - **成品包内置第三方资源**：TMP Essential Resources 最小集（Unity Companion License）、Noto Sans CJK SC Bold（SIL OFL 1.1）及其预烘 TMP 字体/材质（`NOTICE.md:23-32`）。
-- **地图与地理数据**：自然资源部标准地图服务公开矢量数据二次渲染、阿里云 DataV.GeoAtlas 市界细线、GS(2021)5443 整理贴图；均为游戏内示意图，详细来源、坐标系说明与分发边界见 [NOTICE.md](NOTICE.md)（`NOTICE.md:38-47`）。
+- **地图与地理数据**：自然资源部标准地图服务公开矢量数据二次渲染、阿里云 DataV.GeoAtlas 市界细线、GS(2021)5443 整理贴图、Natural Earth 1:110m 标签点换算落点；均为游戏内示意图，详细来源、坐标系说明与分发边界见 [NOTICE.md](NOTICE.md)（`NOTICE.md:38-47`）。
 - **公开 IP 接口**：`ipwho.is`、`api.ip.sb`、`ip.zxinc.org`、`myip.ipip.net`；与这些运营方无关联，使用受各自条款约束（`NOTICE.md:60-70`）。
 - **AI 辅助说明**：代码、文档与发布文案在开发过程中使用 DeepSeek V4.1 Flash 辅助编写、审查与整理；面板运行时不会调用 AI 模型，也不向 AI 服务发送数据（`DISCLAIMER.md:17`）。
 - **完整声明**：逐项授权、商标、数据流向与权利通知方式见 [NOTICE.md](NOTICE.md)、[DISCLAIMER.md](DISCLAIMER.md) 与 [SECURITY.md](SECURITY.md)。

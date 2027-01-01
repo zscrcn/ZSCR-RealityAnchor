@@ -30,7 +30,7 @@
 | VRChat Worlds SDK（含 UdonSharp） | 3.10.1 |
 | TextMeshPro | 3.0.6 |
 
-其它 Unity 版本、Quest/Android 构建与其它 SDK 版本属于**未验证**范围。源码构建还需要自备合法授权的中文 TTF（默认路径见 `Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:1031`），并准备 `MapData/china_polys.txt`、`MapData/china_prov.txt`、`MapData/prov_anchors.txt`（配置见 [README.md](README.md)）。
+其它 Unity 版本、Quest/Android 构建与其它 SDK 版本属于**未验证**范围。源码构建还需要自备合法授权的中文 TTF（默认路径见 `Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:1067`），并准备 `MapData/china_polys.txt`、`MapData/china_prov.txt`、`MapData/prov_anchors.txt`（配置见 [README.md](README.md)）。
 
 ## 4. 分支、提交与 PR 规范
 

@@ -11,9 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0
 - 新增英文精简版 `README.en.md`、`CONTRIBUTING.md`、`SECURITY.md`、`CHANGELOG.md` 与 `docs/PUBLISHING.md`。
 - 新增 `.github` 下的 Bug Issue、Feature Issue 与 Pull Request 模板。
 - 新增成品安装包预览图 `docs/images/preview_package.png`。
+- 世界地图国家/地区落点表由 28 个扩充至 120 个：保留原有 28 个索引与坐标不变，新增 92 个主要国家和地区落点；新落点由 Natural Earth 1:110m 标签点经图面投影标定换算，并完成数组、索引与落点范围离线校验。
 
 ### Changed
 
+- 同步 `README.md`、`README.en.md`、`NOTICE.md` 与 `docs/LOCATION-PIPELINE.md` 中的世界地图落点数量、Natural Earth 数据来源说明和 Builder 行号引用。
 - 按 16 节模板重写 `README.md`，补齐每步源码依据、术语解释、示意图标注、统一的功能状态与 AI 辅助说明；同步精简 `README.en.md` 至中文版 60% 以内。
 - 完善 `DISCLAIMER.md` 与 `NOTICE.md`，补充数据流向、第三方授权、地图声明、AI 辅助披露与权利通知方式。
 - 扩充 `.gitignore`，覆盖构建产物、发布包、日志、本地配置、IDE 文件与密钥文件。

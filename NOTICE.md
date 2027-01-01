@@ -2,7 +2,7 @@
 
 **项目**：现实锚点 Reality Anchor（<https://github.com/zscrcn/ZSCR-RealityAnchor>）
 
-**更新日期**：2026-12-31
+**更新日期**：2027-01-02
 
 **适用版本**：v1.5.0 及当前仓库主线
 
@@ -33,7 +33,7 @@ Release `v1.5.0` 的 `RealityAnchor_v1.5.0.unitypackage` 内包含以下第三�
 
 - Noto Sans CJK SC Bold 的版权归 Google LLC / Adobe 等原作者所有，按 SIL OFL 1.1 授权；字体文件保留原版权与许可声明，不可单独销售。
 - TMP Essential Resources 来自 Unity TextMeshPro 3.0.6 包，按 Unity Companion License 使用；本项目仅在安装包中放入运行所需最小文件以解决干净工程中 `TMP_Settings.instance` 为空的问题，不声明对其拥有所有权。
-- 源码仓库本身不存放 `PackageFonts/` 与 TMP Essentials 文件；从源码构建时，Builder 默认读取 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`（`Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:1031`）。**`SIMKAI.TTF`（华文楷体）为第三方字体，仓库不提供，使用者须自行取得合法授权或改用已授权字体。**
+- 源码仓库本身不存放 `PackageFonts/` 与 TMP Essentials 文件；从源码构建时，Builder 默认读取 `Assets/TextMesh Pro/Resources/Fonts & Materials/SIMKAI.TTF`（`Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:1067`）。**`SIMKAI.TTF`（华文楷体）为第三方字体，仓库不提供，使用者须自行取得合法授权或改用已授权字体。**
 
 ## 3. 地图与地理数据
 
@@ -41,7 +41,7 @@ Release `v1.5.0` 的 `RealityAnchor_v1.5.0.unitypackage` 内包含以下第三�
 |---|---|---|---|---|
 | 中国政区图（省界、国界、南海附图） | 自然资源部标准地图服务（`bzdt.ch.mnr.gov.cn`）公开官方矢量数据 | 下载时的公开版本，以来源站点为准 | 以米制 Albers 等积投影将官方矢量直接栅格化到 4096 级贴图；运行时由 shader 叠加省框与标签 | 仓库 `Assets/RealityAnchor/Textures/RA_ChinaMap.png` 等为项目二次渲染的衍生贴图；原始矢量下载目录 `MapData/gj16/` 不入库 |
 | 中国市界细线 | 阿里云 DataV.GeoAtlas 公开地市边界数据 | 下载时的公开版本 | 作为叠加细线绘制到省级贴图；原始坐标系以来源为准 | 渲染结果体现在仓库贴图与生成脚本 `tools/render_official_cn.py`；原始数据 `MapData/datav/` 不入库 |
-| 世界地图贴图 | 自然资源部标准地图服务公开世界地图《世界地图》 | 审图号 GS(2021)5443 | 栅格图裁剪、缩放与标签坐标整理；未重投影量测 | 仓库 `Assets/RealityAnchor/Textures/RA_WorldMap.png` 为整理后的游戏贴图；原始素材与候选目录 `MapData/worldcand/` 不入库 |
+| 世界地图贴图 | 自然资源部标准地图服务公开世界地图《世界地图》 | 审图号 GS(2021)5443 | 栅格图裁剪、缩放；原 28 个标签落点按图面量取，新增 92 个落点使用 Natural Earth 1:110m 国家边界数据（Public Domain，WGS84 经纬度，下载主分支版本未固定）的标签点经拟合的图面投影模型换算；落点为图面 0–1 归一化坐标，不是 GIS 坐标 | 仓库 `Assets/RealityAnchor/Textures/RA_WorldMap.png` 为整理后的游戏贴图；Natural Earth 原始数据仅离线使用、不随仓库分发；原始素材与候选目录 `MapData/worldcand/` 不入库 |
 | 省/市/区县/国家地名表 | 项目内置人工整理表 | 见下 | 仅文本名称与索引，无坐标 | 随仓库源码分发（MIT）后按项目许可使用 |
 
 **地图声明**：上述中国地图、世界地图及其衍生贴图均为**游戏内示意图**，经过简化、缩放、栅格化与引擎采样，不保证边界、地名、比例与官方标准图完全一致；**不构成标准地图，不具备审图号**。任何对外发布或商业使用，请遵守《地图管理条例》等相关规定并自行核对最新标准地图。若权利人认为某张贴图的使用不当，可按第 6 节提交通知，我们会核实并移除或替换。
@@ -53,7 +53,7 @@ Release `v1.5.0` 的 `RealityAnchor_v1.5.0.unitypackage` 内包含以下第三�
 - **省级条目**：34 项（省、自治区、直辖市、特别行政区）。
 - **中国城市表**：338 条（337 个地级行政区 + 1 个补充县级市条目）。
 - **区县表**：98 条，另有 120 条常见旧称/别名映射；覆盖四个直辖市与部分重点城市，其余区县会回落到所属地级市或省级标签。
-- **世界地图落点**：28 个国家/地区标签落点，覆盖常见访客来源；其余境外 IP 会显示在右侧世界地图的默认区域或国家/地区标签兜底。
+- **世界地图落点**：120 个国家/地区标签落点（保留原有 28 个，新增 92 个主要国家和地区），覆盖常见访客来源；其余境外 IP 会显示在右侧世界地图的默认区域或国家/地区标签兜底。
 
 数据表仅用于游戏内归类与展示，不是官方行政区划代码库，也不保证与最新区划调整同步。
 
@@ -66,7 +66,7 @@ Release `v1.5.0` 的 `RealityAnchor_v1.5.0.unitypackage` 内包含以下第三�
 | `https://ip.zxinc.org/api.php?type=json` | 纯真 IP 库（zxinc.org） | 第三源定位 | 公开接口；数据更新由站点决定 |
 | `https://myip.ipip.net/` | IPIP.net | 第四源兜底定位 | 公开接口；文本格式返回，由脚本解析 |
 
-- 接口地址配置见 `Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:781-786` 与 `Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:71-94`。
+- 接口地址配置见 `Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:817-822` 与 `Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:71-94`。
 - 本项目与上述接口运营方无关联、未获其赞助或背书；接口可用性、字段格式与数据准确性不受本项目控制，可能随时变化或中断。
 - 使用这些接口产生的网络请求与第三方数据处理，受各运营方条款约束；本项目无自有服务器，也不代理或中转这些请求。
 
@@ -77,7 +77,7 @@ Release `v1.5.0` 的 `RealityAnchor_v1.5.0.unitypackage` 内包含以下第三�
 | 字体 | Noto Sans CJK SC Bold | SIL OFL 1.1 | 可随安装包分发，保留许可文件，不得单独出售 |
 | 字体 | 华文楷体 `SIMKAI.TTF` | 第三方商业/系统字体（未核实具体许可） | 否；使用者自行获取授权 |
 | 编辑器资源 | TMP Essential Resources 最小集 | Unity Companion License | 仅限随 Unity 项目使用的最小集；不得独立分发 |
-| 地图数据与贴图 | 官方矢量渲染图、DataV 市界线、GS(2021)5443 整理贴图 | 来源站点条款 | 随仓库作为游戏示意贴图分发，需保留本声明，不得冒充标准地图 |
+| 地图数据与贴图 | 官方矢量渲染图、DataV 市界线、GS(2021)5443 整理贴图、Natural Earth 1:110m 标签点换算落点 | 来源站点条款 / Natural Earth Public Domain | 随仓库作为游戏示意贴图分发，需保留本声明，不得冒充标准地图 |
 | 代码/着色器/文档 | 本项目自有内容 | MIT | 是，保留版权与许可声明 |
 
 仓库不包含音乐、音效、图标包、商业模型或其它未注明的第三方素材。安装包内也未包含任何额外插件；VRChat SDK 由使用者通过 VCC 自行安装。

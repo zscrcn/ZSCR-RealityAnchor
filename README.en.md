@@ -13,7 +13,7 @@ Visitors' origins do not scale by asking or running a backend. This UdonSharp pa
 
 - **Opt-in**: 16 slots; players enable the switch.
 - **Four IP sources**: `ipwho.is`, `api.ip.sb`, `ip.zxinc.org`, `myip.ipip.net`, with fallback.
-- **Maps**: China provinces outlined with grouped labels; overseas or exit-node players get an exit tag on the world map.
+- **Maps**: China provinces outlined with grouped labels; overseas or exit-node players get an exit tag on the world map, with 120 country/region anchor points.
 - **Ready package**: Release `v1.5.0` ships `RealityAnchor_v1.5.0.unitypackage`.
 
 Quest/Android and other versions are unverified.
@@ -31,32 +31,32 @@ Quest/Android and other versions are unverified.
 ### Use the release package (recommended)
 
 1. Use Unity **2022.3.22f1**, a VCC **Worlds** project, VRChat Worlds SDK **3.10.1**, and TMP **3.0.6** (`NOTICE.md:15-18`).
-2. Download `RealityAnchor_v1.5.0.unitypackage` from [Release v1.5.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0), then `Import All` (`CHANGELOG.md:29-30`).
-3. Drag `Assets/RealityAnchor/RealityAnchor.prefab` into your scene; root `[现实锚点]` is the panel (~5.2 m × 1.6 m) (`RealityAnchorBuilder.cs:885-901`).
+2. Download `RealityAnchor_v1.5.0.unitypackage` from [Release v1.5.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0), then `Import All` (`CHANGELOG.md:31-32`).
+3. Drag `Assets/RealityAnchor/RealityAnchor.prefab` into your scene; root `[现实锚点]` is the panel (~5.2 m × 1.6 m) (`RealityAnchorBuilder.cs:921-937`).
 4. Build and upload with the VRChat SDK (`NOTICE.md:17`).
 5. In VRChat, enable **Allow Untrusted URLs** and click **显示我的位置**; a province outline and label should appear (`RAS_PlayerSlot.cs:71-94`, `RAS_LocationPanel.cs:1117`, `RAS_PlayerSlot.cs:35`).
 
-Failures: missing text means TMP 3.0.6; lookup needs untrusted URLs and free slots (`RealityAnchorBuilder.cs:682`); switch needs `BoxCollider`/`RAS_Button` (`RealityAnchorBuilder.cs:844-850`).
+Failures: missing text means TMP 3.0.6; lookup needs untrusted URLs and free slots (`RealityAnchorBuilder.cs:718`); switch needs `BoxCollider`/`RAS_Button` (`RealityAnchorBuilder.cs:880-886`).
 
 ### Build from source
 
-Copy `Assets/RealityAnchor` and `MapData/{china_polys,china_prov,prov_anchors}.txt` into your project, set a licensed TTF at `FontSrcPath` (`RealityAnchorBuilder.cs:1031`), and set `ScenePath` (`RealityAnchorBuilder.cs:17`). Run **工具 → 现实锚点 → 生成面板到博物馆场景** (`RealityAnchorBuilder.cs:384`) or:
+Copy `Assets/RealityAnchor` and `MapData/{china_polys,china_prov,prov_anchors}.txt` into your project, set a licensed TTF at `FontSrcPath` (`RealityAnchorBuilder.cs:1067`), and set `ScenePath` (`RealityAnchorBuilder.cs:17`). Run **工具 → 现实锚点 → 生成面板到博物馆场景** (`RealityAnchorBuilder.cs:420`) or:
 
 ```powershell
 & "C:\Program Files\Unity\Hub\Editor\2022.3.22f1\Editor\Unity.exe" -batchmode -projectPath "D:\YourVRCWorld" -executeMethod RealityAnchorBuilder.BuildFromBatch -quit -logFile build.log
 ```
 
-Expected log: `[RA] 生成完成` (`RealityAnchorBuilder.cs:877`) with no `error CS`.
+Expected log: `[RA] 生成完成` (`RealityAnchorBuilder.cs:913`) with no `error CS`.
 
 ## Configuration
 
 | Item | Default | Notes |
 |---|---|---|
-| `[现实锚点]` Transform | (0,0,0), Y 180°, scale 1 (package) | Move/rotate root (`RealityAnchorBuilder.cs:885-901`) |
+| `[现实锚点]` Transform | (0,0,0), Y 180°, scale 1 (package) | Move/rotate root (`RealityAnchorBuilder.cs:921-937`) |
 | `showMe` | `false`, synced | Player-controlled (`RAS_PlayerSlot.cs:35`) |
-| `apiUrl`..`apiUrl4` | Four IP endpoints | `VRCUrl`, fixed at build (`RAS_PlayerSlot.cs:71-94`, `RealityAnchorBuilder.cs:781-786`) |
-| Slot count | 16 | `SlotCount` (`RealityAnchorBuilder.cs:682`) |
-| `selfTest` / `FontSrcPath` | `false` / `SIMKAI.TTF` | Debug / source (`RAS_LocationPanel.cs:80`, `RealityAnchorBuilder.cs:1031-1032`) |
+| `apiUrl`..`apiUrl4` | Four IP endpoints | `VRCUrl`, fixed at build (`RAS_PlayerSlot.cs:71-94`, `RealityAnchorBuilder.cs:817-822`) |
+| Slot count | 16 | `SlotCount` (`RealityAnchorBuilder.cs:718`) |
+| `selfTest` / `FontSrcPath` | `false` / `SIMKAI.TTF` | Debug / source (`RAS_LocationPanel.cs:80`, `RealityAnchorBuilder.cs:1067-1068`) |
 
 ## Examples
 
@@ -87,7 +87,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md); never post IPs, tokens, or unredacted l
 
 ## Credits and dependencies
 
-Unity 2022.3.22f1, VRChat Worlds SDK 3.10.1, TMP 3.0.6; maps from official vector data, DataV.GeoAtlas, GS(2021)5443; packaged Noto Sans CJK SC Bold and TMP Essentials. Licenses: [NOTICE.md](NOTICE.md).
+Unity 2022.3.22f1, VRChat Worlds SDK 3.10.1, TMP 3.0.6; maps from official vector data, DataV.GeoAtlas, GS(2021)5443, plus Natural Earth 1:110m label points for 92 added country/region anchors; packaged Noto Sans CJK SC Bold and TMP Essentials. Licenses: [NOTICE.md](NOTICE.md).
 
 AI disclosure: DeepSeek V4.1 Flash assisted development and docs; the runtime calls no AI model.
 
