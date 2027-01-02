@@ -3,7 +3,7 @@
 **A room location panel for VRChat world creators.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/zscrcn/ZSCR-RealityAnchor?label=release)](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0)
+[![Release](https://img.shields.io/github/v/release/zscrcn/ZSCR-RealityAnchor?label=release)](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.6.0)
 
 ## Why this exists
 
@@ -14,7 +14,7 @@ Visitors' origins do not scale by asking or running a backend. This UdonSharp pa
 - **Opt-in**: 16 slots; players enable the switch.
 - **Four IP sources**: `ipwho.is`, `api.ip.sb`, `ip.zxinc.org`, `myip.ipip.net`, with fallback.
 - **Maps**: China provinces outlined with grouped labels; overseas or exit-node players get an exit tag on the world map, with 120 country/region anchor points.
-- **Ready package**: Release `v1.5.0` ships `RealityAnchor_v1.5.0.unitypackage`.
+- **Ready package**: Release `v1.6.0` ships `RealityAnchor_v1.6.0.unitypackage`.
 
 Quest/Android and other versions are unverified.
 
@@ -31,7 +31,7 @@ Quest/Android and other versions are unverified.
 ### Use the release package (recommended)
 
 1. Use Unity **2022.3.22f1**, a VCC **Worlds** project, VRChat Worlds SDK **3.10.1**, and TMP **3.0.6** (`NOTICE.md:15-18`).
-2. Download `RealityAnchor_v1.5.0.unitypackage` from [Release v1.5.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0), then `Import All` (`CHANGELOG.md:31-32`).
+2. Download `RealityAnchor_v1.6.0.unitypackage` from [Release v1.6.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.6.0), then `Import All` (`CHANGELOG.md:31-32`).
 3. Drag `Assets/RealityAnchor/RealityAnchor.prefab` into your scene; root `[现实锚点]` is the panel (~5.2 m × 1.6 m) (`RealityAnchorBuilder.cs:921-937`).
 4. Build and upload with the VRChat SDK (`NOTICE.md:17`).
 5. In VRChat, enable **Allow Untrusted URLs** and click **显示我的位置**; a province outline and label should appear (`RAS_PlayerSlot.cs:71-94`, `RAS_LocationPanel.cs:1117`, `RAS_PlayerSlot.cs:35`).

@@ -1,6 +1,6 @@
 # 发布文案与 GitHub 仓库设置（PUBLISHING）
 
-本文件集中保存 GitHub 仓库 About、Topics、Release 正文、首次 commit message 与分享文案，方便发版时直接复制。当前仓库已存在并已发布 `v1.5.0`；其中的 About/Topics 若尚未设置，可在仓库首页右侧 About 齿轮处按本文件填写。
+本文件集中保存 GitHub 仓库 About、Topics、Release 正文、首次 commit message 与分享文案，方便发版时直接复制。当前仓库已存在并已发布 `v1.6.0`（历史版本 `v1.5.0` 保留在其 Release 页面）；其中的 About/Topics 若尚未设置，可在仓库首页右侧 About 齿轮处按本文件填写。
 
 ## 1. 仓库 About 简介（≤160 字符）
 
@@ -29,28 +29,29 @@ unity-editor
 open-source
 ```
 
-## 3. 首个 Release 说明
+## 3. 当前 Release 说明（v1.6.0）
 
-- **Tag**：`v1.5.0`
-- **Release 标题**：`v1.5.0 — 现实锚点成品安装包`
-- **附件**：`RealityAnchor_v1.5.0.unitypackage`
+- **Tag**：`v1.6.0`
+- **Release 标题**：`v1.6.0 — 现实锚点成品安装包`
+- **附件**：`RealityAnchor_v1.6.0.unitypackage`
 - **Release 正文**（可直接粘贴到 GitHub Release 编辑框）：
 
 ````markdown
 ## 直接下载安装包（推荐，拖进 Unity 即可使用）
 
-- 下载附件：`RealityAnchor_v1.5.0.unitypackage`
+- 下载附件：`RealityAnchor_v1.6.0.unitypackage`
 - 环境：Unity **2022.3.22f1** + VRChat Worlds SDK **3.10.1** + TextMeshPro **3.0.6**（Windows 已验证）
 - 三步使用：
   1. 在 Unity 中导入安装包（`Import All`）；
   2. 把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进你的世界场景，按需要移动/旋转；
   3. 按 VRChat SDK 流程构建上传，进房后在 VRChat 设置中开启「允许不受信任的链接」，再点击面板左侧「显示我的位置」。
 
-## v1.5.0 亮点
+## v1.6.0 亮点
 
-- 自包含 prefab，共 49 个文件：脚本、材质、贴图、Shader、Udon 程序资产、字体与 TMP 最小资源。
-- 成品包使用 Noto Sans CJK SC Bold（SIL OFL 1.1），附带许可文件，不依赖商业字体。
-- 自带 TMP Essential Resources 最小集，干净工程导入后文字可正常显示。
+- 世界地图国家/地区落点表由 28 个扩充至 120 个：保留原有 28 个索引与坐标不变，新增 92 个主要国家和地区落点，覆盖欧洲、亚洲、非洲、北美/中美、南美与大洋洲。
+- 成品安装包已用更新后的 Builder 重建 prefab 并重新预烘 Noto Sans CJK SC Bold 字体资产（1928 个字符）：120 个国家/地区表随包生效，无需在 Unity 中运行 Builder。
+- 自包含 prefab，共 49 个文件：脚本、材质、贴图、Shader、Udon 程序资产、字体与 TMP 最小资源；字体为 SIL OFL 1.1 的 Noto Sans CJK SC Bold，附带许可文件。
+- 干净 Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 工程导入验证通过：33 个 TMP 文本使用 Noto 字体与材质，41 个 MeshRenderer、18 个 UdonBehaviour 均无缺失，字体资产 4096×4096，新增国家/地区名称字符可正常取字。
 - 16 个玩家槽位，玩家离场自动释放；显示开关默认关闭，不同步完整 IP。
 
 ## 已知限制
@@ -74,7 +75,7 @@ open-source
 当前仓库已有提交历史，**不要为了套用这条信息而重写历史**。仅在另建空仓库或重新初始化时作为首次提交说明：
 
 ```text
-feat: 初始化现实锚点 VRChat 位置面板 v1.5.0
+feat: 初始化现实锚点 VRChat 位置面板 v1.6.0
 
 - 导入 UdonSharp 位置面板源码、MapData 与工具脚本
 - 支持四源 IP 定位、中国/世界地图显示、16 人槽位与默认关闭显示开关
@@ -84,7 +85,7 @@ feat: 初始化现实锚点 VRChat 位置面板 v1.5.0
 等价的单行命令（会创建新提交；在已有仓库中执行会产生额外提交，勿盲目运行）：
 
 ```powershell
-git commit -m "feat: 初始化现实锚点 VRChat 位置面板 v1.5.0" -m "- 导入 UdonSharp 位置面板源码、MapData 与工具脚本`n- 支持四源 IP 定位、中国/世界地图显示、16 人槽位与默认关闭显示开关`n- 附带 README、NOTICE、DISCLAIMER 与成品安装包发布说明"
+git commit -m "feat: 初始化现实锚点 VRChat 位置面板 v1.6.0" -m "- 导入 UdonSharp 位置面板源码、MapData 与工具脚本`n- 支持四源 IP 定位、中国/世界地图显示、16 人槽位与默认关闭显示开关`n- 附带 README、NOTICE、DISCLAIMER 与成品安装包发布说明"
 ```
 
 ## 5. 两条分享文案

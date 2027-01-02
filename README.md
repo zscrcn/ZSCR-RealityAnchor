@@ -3,7 +3,7 @@
 **给 VRChat 世界作者用的房间位置面板。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/zscrcn/ZSCR-RealityAnchor?label=release)](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0)
+[![Release](https://img.shields.io/github/v/release/zscrcn/ZSCR-RealityAnchor?label=release)](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.6.0)
 
 ## 为什么做这个
 
@@ -20,7 +20,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 | 中国地图与省框选 | 框出所有有玩家的省份，标签按省、市、区县分组并自动错行 | ✅ 已实现 |
 | 世界地图与出口标记 | 境外或加速器/机房出口显示在右侧世界地图，名字后加「（出口）」 | ✅ 已实现 |
 | 16 人多人同步 | 16 个玩家槽先到先得，玩家离场自动释放并重排 | ✅ 已实现 |
-| 成品安装包 | Release 提供 `RealityAnchor_v1.5.0.unitypackage`，导入 Unity 即可摆放 | ✅ 已实现 |
+| 成品安装包 | Release 提供 `RealityAnchor_v1.6.0.unitypackage`，导入 Unity 即可摆放 | ✅ 已实现 |
 | 离线自检工具 | 仓库自带场景体检、地名复算、城市落省检查、Play 模式时间线与离线渲染 | ✅ 已实现 |
 
 ### 房间内能做什么
@@ -52,7 +52,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 ![显示开关示意图](docs/images/switch_closeup.png)
 
-成品安装包示意图：`RealityAnchor_v1.5.0.unitypackage` 导入干净 Unity 工程后的正面布局。
+成品安装包示意图：`RealityAnchor_v1.6.0.unitypackage` 导入干净 Unity 工程后的正面布局。
 
 ![成品安装包示意图](docs/images/preview_package.png)
 
@@ -85,7 +85,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 适合只想把面板放进世界的作者，不需要改源码或准备字体。
 
 1. 按上表准备 Unity **2022.3.22f1**、VCC 创建的 Worlds 工程、VRChat Worlds SDK **3.10.1** 与 TextMeshPro **3.0.6**（依据：`NOTICE.md:15-18`）。
-2. 打开 [Release v1.5.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0)，下载资产 `RealityAnchor_v1.5.0.unitypackage`，拖进 Unity 工程窗口后点击 `Import All`；安装包自带自包含 prefab、运行时脚本、字体与 TMP 最小资源（依据：`CHANGELOG.md:31-32`、`NOTICE.md:23-32`）。
+2. 打开 [Release v1.6.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.6.0)，下载资产 `RealityAnchor_v1.6.0.unitypackage`，拖进 Unity 工程窗口后点击 `Import All`；安装包自带自包含 prefab、运行时脚本、字体与 TMP 最小资源（依据：`CHANGELOG.md:31-32`、`NOTICE.md:23-32`）。
 3. 在 Project 窗口把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进你的世界场景。根节点名为 `[现实锚点]`，整块面板可直接移动或旋转；中国地图面约 2.20 m × 1.568 m，整体约 5.2 m × 1.6 m，世界地图在右、显示开关在左（依据：`docs/ARCHITECTURE.md:10-15`、`Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:921-937`）。
 4. 按 VRChat SDK 的通常流程执行 **Build & Upload**（构建并上传世界）。预期结果：SDK 控制面板完成上传，Console 没有 `error CS` 编译错误（依据：`NOTICE.md:17`）。
 5. 进入房间后，每位玩家在 VRChat 设置中开启「允许不受信任的链接 / Allow Untrusted URLs」，再点击面板左侧「显示我的位置」。预期结果：自己的槽位开始查询，地图上出现本省框选与「省 市 · 玩家 ID」标签（依据：`Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:71-94`、`RAS_LocationPanel.cs:1117`、`RAS_PlayerSlot.cs:35`）。
@@ -98,11 +98,11 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 | 显示「定位失败」或无结果 | 未开启不受信任链接、接口不可访问，或 16 个槽位已满 | 先在 VRChat 开启不受信任链接；检查网络；确认房间内少于 16 人（`RealityAnchorBuilder.cs:718`、`:817-822`） |
 | 点击开关没反应 | 开关的碰撞体 `BoxCollider` 或 `RAS_Button` 被删掉 | 保留开关对象上的碰撞体与 `RAS_Button` 组件（`RealityAnchorBuilder.cs:880-886`） |
 | 别人看不到我的位置 | 其他玩家未各自打开开关或未开启不受信任链接 | 每位玩家都需要自行打开开关并允许不受信任链接（`RAS_PlayerSlot.cs:13-35`） |
-| 玩家离场后标签还在 | 旧版本或场景被手动改动 | 使用 v1.5.0 成品包；面板会在离场时释放槽位并重排（`RAS_LocationPanel.cs:1110-1115`） |
+| 玩家离场后标签还在 | 旧版本或场景被手动改动 | 使用 v1.6.0 成品包；面板会在离场时释放槽位并重排（`RAS_LocationPanel.cs:1110-1115`） |
 
 ### 成品安装包里有什么
 
-`RealityAnchor_v1.5.0.unitypackage` 是自包含安装包，共 49 个文件；导入后不需要再手动配置字体或 Udon 程序（依据：`CHANGELOG.md:31-32`）。主要内容包括：
+`RealityAnchor_v1.6.0.unitypackage` 是自包含安装包，共 49 个文件；导入后不需要再手动配置字体或 Udon 程序（依据：`CHANGELOG.md:31-32`）。主要内容包括：
 
 | 内容 | 作用 | 依据 |
 |---|---|---|
@@ -208,7 +208,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 ### 最小可用：直接摆放成品包
 
-1. 从 Release 下载 `RealityAnchor_v1.5.0.unitypackage` 并 `Import All`（`CHANGELOG.md:31-32`）。
+1. 从 Release 下载 `RealityAnchor_v1.6.0.unitypackage` 并 `Import All`（`CHANGELOG.md:31-32`）。
 2. 把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进世界场景，摆到玩家出生点附近；不需要改 Inspector 或填写配置。
 3. 执行 VRChat SDK 的 **Build & Upload**（`NOTICE.md:17`）。
 4. 进入房间，在 VRChat 设置中开启「允许不受信任的链接」，点击面板左侧「显示我的位置」；预期本省被框选，并出现「省 市 · 玩家 ID」标签（`RAS_PlayerSlot.cs:35`、`RAS_LocationPanel.cs:1117`）。
@@ -399,7 +399,7 @@ VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间�
 自有代码与文档采用 MIT License；地图、字体、TMP Essential Resources、VRChat SDK 等第三方内容不在 MIT 范围内。二次分发时请保留 `LICENSE`、`NOTICE.md` 与 `DISCLAIMER.md`，并自行确认第三方素材的商用许可（`LICENSE`、`NOTICE.md:23-47`）。
 
 **Q15：玩家离场后地图上还留着名字怎么办？**  
-当前版本会在 `OnPlayerLeft` 时释放槽位并作废渲染指纹，面板重排后不再显示该玩家；如果仍复现，请确认使用的是 v1.5.0 且没有手动改坏脚本，并带脱敏日志到 GitHub Issues 反馈（`RAS_LocationPanel.cs:1110-1115`、`docs/ARCHITECTURE.md:29-31`）。
+当前版本会在 `OnPlayerLeft` 时释放槽位并作废渲染指纹，面板重排后不再显示该玩家；如果仍复现，请确认使用的是 v1.6.0 且没有手动改坏脚本，并带脱敏日志到 GitHub Issues 反馈（`RAS_LocationPanel.cs:1110-1115`、`docs/ARCHITECTURE.md:29-31`）。
 
 ## 已知限制与路线图
 
@@ -420,7 +420,7 @@ VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间�
 
 | 环境 | 状态 | 依据 |
 |---|---|---|
-| Windows + Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 + TMP 3.0.6 | 已验证（仓库记录与成品包验证使用此组合） | `NOTICE.md:15-18`、`CHANGELOG.md:42-44` |
+| Windows + Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 + TMP 3.0.6 | 已验证（仓库记录与成品包验证使用此组合） | `NOTICE.md:15-18`、`CHANGELOG.md:25` |
 | macOS / Linux 编辑器 | 未验证 | `NOTICE.md:15-18` |
 | Quest / Android 独立端 | 未验证，不承诺 | `NOTICE.md:15-18` |
 | 其它 Unity 或 VRChat SDK 版本 | 未验证，不承诺 | `NOTICE.md:15-18` |

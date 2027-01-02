@@ -4,14 +4,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/lang/zh-CN/).
 
-## [Unreleased]
+## [1.6.0] - 2027-01-02
 
 ### Added
 
 - 新增英文精简版 `README.en.md`、`CONTRIBUTING.md`、`SECURITY.md`、`CHANGELOG.md` 与 `docs/PUBLISHING.md`。
 - 新增 `.github` 下的 Bug Issue、Feature Issue 与 Pull Request 模板。
 - 新增成品安装包预览图 `docs/images/preview_package.png`。
-- 世界地图国家/地区落点表由 28 个扩充至 120 个：保留原有 28 个索引与坐标不变，新增 92 个主要国家和地区落点；新落点由 Natural Earth 1:110m 标签点经图面投影标定换算，并完成数组、索引与落点范围离线校验。
+- 世界地图国家/地区落点表由 28 个扩充至 120 个：保留原有 28 个索引与坐标不变，新增 92 个主要国家和地区落点；新落点由 Natural Earth 1:110m 标签点经图面投影标定换算，并完成数组、索引与落点范围离线校验；成品安装包已使用更新后的 Builder 重建 prefab 并重新预烘 Noto 字体（1928 个字符）。
 
 ### Changed
 
@@ -22,7 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0
 
 ### Fixed
 
-- 修正文档中与成品包字体、TMP Essential Resources 和 Release 资产不一致的描述。
+- 重建成品安装包 `RealityAnchor_v1.6.0.unitypackage`（49 个文件）并在干净 Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 工程导入验证：33 个 TMP 文本使用 Noto 字体与材质、41 个 MeshRenderer、18 个 UdonBehaviour 均无缺失，prefab 内 120 项国家/地区表生效；修正文档中与成品包字体、TMP Essential Resources 和 Release 资产不一致的描述。
 
 ## [1.5.0] - 2026-12-31
 
@@ -43,5 +43,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0
 - 清理成品包在干净 Unity 2022.3.22f1 + VRChat Worlds SDK 3.10.1 工程中的字体与材质引用：33 个 TMP 组件均使用 Noto 字体与新材质，41 个 MeshRenderer 无缺失材质或着色器，18 个 UdonBehaviour 程序资产非空。
 - 修正开关文字在 TMP 重新生成后不显示的问题（「显示我的位置」ForceMeshUpdate 后字符与网格正常）。
 
-[Unreleased]: https://github.com/zscrcn/ZSCR-RealityAnchor/compare/v1.5.0...HEAD
+[1.6.0]: https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.6.0
 [1.5.0]: https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.5.0
