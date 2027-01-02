@@ -62,6 +62,14 @@ public class RAS_LocationPanel : UdonSharpBehaviour
     private bool swInit = false;
     private bool swShown = false;
     private bool pendingShowToggle = false;   // 还没占到槽时按了开关，抢到槽后再补上这一次点击
+    private bool wantShow = false;            // 本地意图：是否想显示位置；只有想显示才去占槽
+    // 关掉开关释放槽前，把上一次的有效结果留在本地（不同步、不随槽释放而丢），再打开直接用缓存，不重复查 IP
+    private bool cacheValid = false;
+    private int cacheProv = -100;
+    private int cacheCity = -1;
+    private int cacheCountry = -1;
+    private int cacheDistrict = -1;
+    private int cacheExit = 0;
 
     // 同省多人时往下错开的行高（米）
     private const float RowBase = 0.048f;
@@ -157,10 +165,8 @@ public class RAS_LocationPanel : UdonSharpBehaviour
         int cn = worldNames != null ? worldNames.Length : 0;
         wUsedPerCountry = new int[cn + 1];
 
-        // 进房先缓一下再抢槽：VRChat 同步场景物体要时间，太早下判断会看到"所有槽都空"，
-        // 十几个人同时扑上去互相夺权。按 playerId 再错开一点，开局就不打架了。
-        int waitId = Networking.LocalPlayer != null ? Networking.LocalPlayer.playerId : 1;
-        SendCustomEventDelayedSeconds(nameof(ClaimSlot), 2f + (float)((waitId - 1) % 8) * 0.15f);
+        // 进房不再自动抢槽：默认关着开关的人不占槽，房间超过 16 人时后来者只要打开开关仍有机会拿槽。
+        // 只有玩家点了「显示我的位置」才按需占槽；真正的抢槽错峰在 ClaimSlot 里按 playerId 处理。
         if (selfTest)
         {
             SendCustomEventDelayedSeconds(nameof(SelfTestCheck), 8f);
@@ -172,9 +178,10 @@ public class RAS_LocationPanel : UdonSharpBehaviour
         }
     }
 
-    // ---------- 抢一个槽 ----------
+    // ---------- 抢一个槽（仅按需：玩家打开「显示我的位置」时才调用） ----------
     public void ClaimSlot()
     {
+        if (!wantShow) return;
         if (slots == null || slots.Length == 0) return;
         if (Networking.LocalPlayer == null) { Retry(); return; }
         if (claiming) return;   // 上一轮还没落定，别重入
@@ -246,7 +253,18 @@ public class RAS_LocationPanel : UdonSharpBehaviour
         slots[mySlot].TakeSlot(Networking.LocalPlayer.playerId);
         claimTries = 0;
         claiming = false;
-        if (pendingShowToggle) SendCustomEventDelayedSeconds(nameof(ApplyPendingToggle), 0.4f);
+        if (!wantShow)
+        {
+            // 抢槽途中玩家已经把开关关掉：立刻把槽还回去，不让一个不想显示的人白占槽
+            if (Networking.IsOwner(slots[mySlot].gameObject)) slots[mySlot].ReleaseSlot();
+            mySlot = -1;
+            pendingShowToggle = false;
+            lastSig = -1999999999;
+            UpdateSwitchVisual();
+            return;
+        }
+        if (pendingShowToggle || !slots[mySlot].GetShowMe())
+            SendCustomEventDelayedSeconds(nameof(ApplyPendingToggle), 0.4f);
         SendCustomEventDelayedSeconds(nameof(VerifySlot), 0.8f);
     }
 
@@ -262,8 +280,12 @@ public class RAS_LocationPanel : UdonSharpBehaviour
             // BeginLookup 会静默 return —— 这个人就永远停在"定位中"，而且 KeepMySlot
             // 看到 holder 已经是自己就不再管，永远不会自愈。统一走 EnsureLookup。
             ensureTries = 0;
-            EnsureLookup();
-            if (pendingShowToggle) SendCustomEventDelayedSeconds(nameof(ApplyPendingToggle), 0.2f);
+            if (wantShow) EnsureLookup();
+            if (pendingShowToggle || (wantShow && !slots[mySlot].GetShowMe()))
+            {
+                pendingShowToggle = true;
+                SendCustomEventDelayedSeconds(nameof(ApplyPendingToggle), 0.2f);
+            }
             return;
         }
         if (Networking.IsOwner(slots[mySlot].gameObject))
@@ -281,6 +303,7 @@ public class RAS_LocationPanel : UdonSharpBehaviour
 
     private void Retry()
     {
+        if (!wantShow) return;
         if (claiming) return;              // 还在等 SetOwner 确认，别另起一轮
         if (claimTries >= 12) claimTries = 6;   // 满员/抖动时不彻底放弃，只是放慢节奏
         claimTries++;
@@ -292,6 +315,7 @@ public class RAS_LocationPanel : UdonSharpBehaviour
     // 最多 8 次（约 5 秒）就放弃，不会无限递归。
     public void EnsureLookup()
     {
+        if (!wantShow) return;
         if (Time.time < nextEnsure) return;   // 面板每 0.4 秒轮询一次，这里节流，别把 SetOwner 刷爆
         nextEnsure = Time.time + 0.8f;
         if (slots == null || Networking.LocalPlayer == null) return;
@@ -602,16 +626,27 @@ public class RAS_LocationPanel : UdonSharpBehaviour
                     ensureTries = 0;
                     EnsureLookup();
                 }
+                if (wantShow && !slots[mySlot].GetShowMe() && !pendingShowToggle)
+                {
+                    pendingShowToggle = true;
+                    SendCustomEventDelayedSeconds(nameof(ApplyPendingToggle), 0.2f);
+                }
                 return;   // 还是我的，不用重新抢
             }
             nextClaim = Time.time + 5f;
             mySlot = -1;
-            ClaimSlot();
+            if (wantShow)
+            {
+                pendingShowToggle = true;
+                ClaimSlot();
+            }
             return;
         }
-        if (mySlot < 0)
+        // 按需占槽：没有显示意图的人不抢槽；想显示但槽丢了/正在等待空位才继续抢
+        if (mySlot < 0 && wantShow)
         {
             nextClaim = Time.time + 5f;
+            pendingShowToggle = true;
             ClaimSlot();
         }
     }
@@ -1112,28 +1147,63 @@ public class RAS_LocationPanel : UdonSharpBehaviour
         lastSig = -1999999999;
     }
 
-    // ---------- 「显示我的位置」开关：每人自己一份状态，默认关 ----------
+    // ---------- 「显示我的位置」开关：每人自己一份状态，默认关；打开才按需占槽 ----------
     // 玩家点一下左侧开关 → RAS_Button.Interact 转发到这里
     public void ToggleMyShow()
     {
         if (slots == null || Networking.LocalPlayer == null) return;
-        if (mySlot >= 0 && mySlot < slots.Length && slots[mySlot] != null
-            && slots[mySlot].GetHolder() == Networking.LocalPlayer.playerId)
+        int myId = Networking.LocalPlayer.playerId;
+        bool currentOn = false;
+        if (mySlot >= 0 && mySlot < slots.Length && slots[mySlot] != null)
         {
-            RAS_PlayerSlot s = slots[mySlot];
-            if (!Networking.IsOwner(s.gameObject))
+            if (slots[mySlot].GetHolder() == myId) currentOn = slots[mySlot].GetShowMe();
+            else if (claiming) currentOn = wantShow;   // 抢槽途中再点一次视为取消
+        }
+        bool nv = !currentOn;
+        wantShow = nv;
+        pendingShowToggle = true;
+
+        if (!nv)
+        {
+            pendingShowToggle = false;
+            if (claiming) return;   // 等 OwnConfirm 落定后看到 wantShow=false 会直接释放槽
+            if (mySlot >= 0 && mySlot < slots.Length && slots[mySlot] != null
+                && slots[mySlot].GetHolder() == myId)
             {
-                // 所有权暂时不在手上：先要回来，稍后补上这次点击
-                Networking.SetOwner(Networking.LocalPlayer, s.gameObject);
-                pendingShowToggle = true;
+                RAS_PlayerSlot offSlot = slots[mySlot];
+                if (!Networking.IsOwner(offSlot.gameObject))
+                {
+                    // 所有权暂时不在手上：先要回来，稍后补上这次关闭
+                    pendingShowToggle = true;
+                    Networking.SetOwner(Networking.LocalPlayer, offSlot.gameObject);
+                    SendCustomEventDelayedSeconds(nameof(ApplyPendingToggle), 0.5f);
+                    return;
+                }
+                TurnOff(offSlot);
+                return;
+            }
+            mySlot = -1;
+            lastSig = -1999999999;
+            UpdateSwitchVisual();
+            Render();
+            return;
+        }
+
+        // 打开：已经有自己的槽就直接打开；没有槽才去按需抢一个
+        if (mySlot >= 0 && mySlot < slots.Length && slots[mySlot] != null
+            && slots[mySlot].GetHolder() == myId)
+        {
+            RAS_PlayerSlot onSlot = slots[mySlot];
+            if (!Networking.IsOwner(onSlot.gameObject))
+            {
+                Networking.SetOwner(Networking.LocalPlayer, onSlot.gameObject);
                 SendCustomEventDelayedSeconds(nameof(ApplyPendingToggle), 0.5f);
                 return;
             }
-            ApplyToggle(s);
+            pendingShowToggle = false;
+            TurnOn(onSlot);
             return;
         }
-        // 还没占到槽（刚进房 / 槽被抢走）：先抢槽，抢到后再把这次点击补上
-        pendingShowToggle = true;
         mySlot = -1;
         ClaimSlot();
     }
@@ -1152,19 +1222,51 @@ public class RAS_LocationPanel : UdonSharpBehaviour
             return;
         }
         pendingShowToggle = false;
-        ApplyToggle(s);
+        if (wantShow) TurnOn(s);
+        else TurnOff(s);
     }
 
-    private void ApplyToggle(RAS_PlayerSlot s)
+    private void TurnOn(RAS_PlayerSlot s)
     {
-        bool nv = !s.GetShowMe();
-        s.SetShowMe(nv);
-        if (nv && s.GetProvIdx() < 0)
+        if (s == null || !Networking.IsOwner(s.gameObject)) return;
+        if (cacheValid)
         {
-            // 打开才查 IP（关着的时候不查，别人也看不到你）；关掉再打开直接用上次缓存的结果
-            s.BeginLookup();
+            // 有本地缓存：直接恢复上次结果，不再发 IP 查询
+            s.RestoreCache(cacheProv, cacheCity, cacheCountry, cacheDistrict, cacheExit);
         }
+        else
+        {
+            s.SetShowMe(true);
+            if (s.GetProvIdx() < 0) s.BeginLookup();
+        }
+        pendingShowToggle = false;
         lastSig = -1999999999;   // 强制下一帧重排
+        UpdateSwitchVisual();
+        Render();
+    }
+
+    private void TurnOff(RAS_PlayerSlot s)
+    {
+        if (s == null || !Networking.IsOwner(s.gameObject)) return;
+        // 先把有效结果记到本地缓存（不同步），再把槽里的同步字段清空并归还槽位
+        int p = s.GetProvIdx();
+        if (p >= 0 || p == -3)
+        {
+            cacheProv = p;
+            cacheCity = s.GetCityIdx();
+            cacheCountry = s.GetCountryIdx();
+            cacheDistrict = s.GetDistrictIdx();
+            cacheExit = s.GetExitFlag();
+            cacheValid = true;
+        }
+        else
+        {
+            cacheValid = false;
+        }
+        s.ReleaseSlot();
+        mySlot = -1;
+        pendingShowToggle = false;
+        lastSig = -1999999999;
         UpdateSwitchVisual();
         Render();
     }

@@ -168,11 +168,13 @@ public class RAS_PlayerSlot : UdonSharpBehaviour
     // 面板确认"这个槽归我了"之后调用：开始查自己的 IP
     public void BeginLookup()
     {
-        // 已经有结果就别再下（人多时 KeepMySlot 会反复调到这里，重复下载必撞限流）
-        if (provIdx >= 0) return;
+        // 主源/备源阶段：已经有最终结果就别再下（人多时 KeepMySlot 会反复调到这里，重复下载必撞限流）。
+        // 第三/第四源复核阶段（usingThird/usingFourth）允许在已有主源结果的情况下继续后台复核。
+        if (provIdx >= 0 && !usingThird && !usingFourth) return;
         if (busy) return;
         if (!Networking.IsOwner(gameObject)) return;
         if (Networking.LocalPlayer == null || holder != Networking.LocalPlayer.playerId) return;
+        if (!showMe) return;
 
         // 错峰：进房瞬间十几个人一起发下载，会直接撞爆 VRChat 的字符串下载限流，
         // 表现就是"人多的时候一片定位失败"。按 playerId 排到 0.2~2.9 秒之间，一人一个点。
@@ -194,12 +196,18 @@ public class RAS_PlayerSlot : UdonSharpBehaviour
         lastLoadTime = Time.time;
         reqStart = Time.time;
         busy = true;
-        provIdx = -99;
-        cityIdx = -1;
-        countryIdx = -1;
-        exitFlag = 0;
-        districtIdx = -1;
-        RequestSerialization();
+        // 复核阶段保留主源已经上图的粗略结果，避免面板从「定位中」等十来秒；
+        // 只有第一跳（主源/备源）才清空并显示「定位中……」。
+        bool refining = usingThird || usingFourth;
+        if (!refining)
+        {
+            provIdx = -99;
+            cityIdx = -1;
+            countryIdx = -1;
+            exitFlag = 0;
+            districtIdx = -1;
+            RequestSerialization();
+        }
 
         VRCUrl u = apiUrl;
         if (usingSecond) u = apiUrl2;
@@ -274,6 +282,42 @@ public class RAS_PlayerSlot : UdonSharpBehaviour
         exitFlag = 0;
         districtIdx = -1;
         showMe = false;
+        RequestSerialization();
+    }
+
+    // 玩家关掉「显示我的位置」时调用：清空所有同步位置字段并释放槽位。
+    // 先在面板里把结果存到本地缓存，这里不保留任何同步数据，别人客户端上的槽数据也会被清掉。
+    public void ReleaseSlot()
+    {
+        if (!Networking.IsOwner(gameObject)) return;
+        busy = false;
+        retries = 0;
+        recoveries = 0;
+        ResetLookupState();
+        provIdx = -100;
+        cityIdx = -1;
+        countryIdx = -1;
+        exitFlag = 0;
+        districtIdx = -1;
+        showMe = false;
+        holder = 0;
+        RequestSerialization();
+    }
+
+    // 重新打开开关且本地有缓存时直接恢复上一次结果，不再重新查 IP
+    public void RestoreCache(int p, int c, int country, int d, int ex)
+    {
+        if (!Networking.IsOwner(gameObject)) return;
+        ResetLookupState();
+        busy = false;
+        retries = 0;
+        recoveries = 0;
+        provIdx = p;
+        cityIdx = c;
+        countryIdx = country;
+        districtIdx = d;
+        exitFlag = ex;
+        showMe = true;
         RequestSerialization();
     }
 
@@ -483,43 +527,40 @@ public class RAS_PlayerSlot : UdonSharpBehaviour
         FinishMainland(rp, rc, isHosting);
     }
 
-    // 国内结果收尾：先不急着写最终答案，隔几秒（让开 VRChat 字符串下载的 5 秒限流）
-    // 用第三源纯真库复核一次城市 —— ipwho.is 对国内不少 IP 只到省会级（包头→Hohhot），
-    // 纯真库按国内运营商分配表给到市，复核成功就把城市改正；复核失败/超时就用主源结果。
+    // 国内结果收尾：先把主源结果立刻上图并同步，再隔几秒（让开 VRChat 字符串下载的 5 秒限流）
+    // 用第三源纯真库在后台复核城市 —— ipwho.is 对国内不少 IP 只到省会级（包头→Hohhot），
+    // 纯真库按国内运营商分配表给到市，复核成功就把城市改正。复核期间主源结果保持可见，不再从
+    // 「定位中」干等十几秒；复核失败/超时也用主源结果收尾。
     private void FinishMainland(int rp, int rc, bool noRefine)
     {
         busy = false;
         retries = 0;
         exitFlag = 0;
+        provIdx = rp;
+        cityIdx = rc;
+        countryIdx = -1;
+        districtIdx = -1;
+        RequestSerialization();
         if (!noRefine && apiUrl3 != null && !thirdTried)
         {
             thirdTried = true;
             hasPend = true;
             pendProv = rp;
             pendCity = rc;
-            provIdx = -99;   // 复核期间继续显示"定位中……"
-            cityIdx = -1;
-            countryIdx = -1;
-            districtIdx = -1;
-            RequestSerialization();
             // 从上次下载算起补满 LoadGap 再发第三源请求（VRChat 同客户端 5 秒限流，早发必失败）
             float wait = LoadGap - (Time.time - lastLoadTime) + 0.25f;
             if (wait < 0.25f) wait = 0.25f;
             SendCustomEventDelayedSeconds(nameof(BeginLookupThird), wait);
-            return;
         }
-        provIdx = rp;
-        cityIdx = rc;
-        districtIdx = -1;   // 主源/备源没有可靠的区县字段（ipwho.is 对重庆一律给 Yuzhong 市中心），等纯真库复核
-        RequestSerialization();
     }
 
-    // 延时到点后切到第三源再走正常的 BeginLookup 流程（限流冷却已补满）
+    // 延时到点后切到第三源再走正常的 BeginLookup 流程（后台复核，不遮住已有结果）
     public void BeginLookupThird()
     {
-        if (!hasPend || provIdx >= 0) return;
+        if (!hasPend) return;
         if (!Networking.IsOwner(gameObject)) return;
         if (Networking.LocalPlayer == null || holder != Networking.LocalPlayer.playerId) return;
+        if (!showMe) return;
         usingThird = true;
         Debug.Log("[RA自检] 第三源复核开始（纯真 ip.zxinc.org）");
         BeginLookup();
@@ -603,9 +644,10 @@ public class RAS_PlayerSlot : UdonSharpBehaviour
 
     public void BeginLookupFourth()
     {
-        if (!hasPend || provIdx >= 0) return;
+        if (!hasPend) return;
         if (!Networking.IsOwner(gameObject)) return;
         if (Networking.LocalPlayer == null || holder != Networking.LocalPlayer.playerId) return;
+        if (!showMe) return;
         usingFourth = true;
         Debug.Log("[RA自检] 第四源复核开始（ipip.net myip.ipip.net）");
         BeginLookup();

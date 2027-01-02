@@ -56,7 +56,7 @@
    - `RealityAnchorQA.CityAuditFromBatch`（`RealityAnchorQA.cs:545`）
    - `RAPlayTest.RunFromBatch`（`RAPlayTest.cs:15`）
    - 如改动贴图/预览，再运行 `WorldAudit.RenderPreviewManyFromBatch`（`WorldAudit.cs:291`）
-4. 隐私与显示开关相关改动（`RAS_PlayerSlot.cs`、`RAS_LocationPanel.cs`）需说明是否实测了：默认关闭、开启后显示、关闭后隐藏、玩家离场释放、16 槽满员、多人同省/同城/同国标签。
+4. 隐私与显示开关相关改动（`RAS_PlayerSlot.cs`、`RAS_LocationPanel.cs`）需说明是否实测了：默认关闭且不占槽、打开后按需占槽并显示、关闭后清空同步字段并隐藏、关闭后本地缓存再次打开免重复查询、玩家离场释放、16 槽满员时第 17 人等待空位、多人同省/同城/同国标签。
 5. 不得新增运行时对作者自有服务器的依赖；新增外部接口必须写清域名、请求参数、隐私影响并同步更新 `NOTICE.md` 与 `DISCLAIMER.md`。
 
 ## 6. 地图、字体与第三方素材

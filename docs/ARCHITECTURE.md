@@ -29,20 +29,20 @@
   - 文字格式：`省 市 [区县] · 玩家名`（直辖市 `重庆 渝中区 · 名`；出口 `美国 · 名（出口）`）；
   - 汇总有玩家的省份编号写入 `provHl` 材质的 `_Index0.._Index15`（最多同时框 16 个省，全部有玩家的省都框）；
   - 用「渲染指纹」避免每帧无意义刷新文字；指纹中包含槽的 `holder` 是否在房、`OnPlayerLeft` 时作废指纹，防止离场玩家残留。
-- `ToggleMyShow()`：左侧开关交互入口，切换本地玩家占用槽的 `showMe`（默认 `false`），并刷新开关视觉（`UpdateSwitchVisual`）。
+- `ToggleMyShow()`：左侧开关交互入口。默认不占槽；只有本地玩家打开开关时才调用 `ClaimSlot()` 按需抢空槽，并通过 `EnsureLookup()` 开始查询。关闭开关时调用 `ReleaseSlot()` 清空同步字段、释放槽位并隐藏自己；本机用不同步的缓存记住上次有效结果，再次打开直接恢复，不重复请求 IP（`RAS_LocationPanel.cs:65-79`、`:1152-1275`）。
 - 调试事件（只打日志不改正式状态 / 或临时演示用）：测试区域、第四源裁决矩阵、出口标记、区县演示等事件。
 
 ### RAS_PlayerSlot（玩家槽位）
 
 - 每个槽一个 UdonBehaviour。**槽拥有者（`holder`）才查询自己的 IP**，结果写入同步变量并 `RequestSerialization()`。
 - 同步字段：`holder`（玩家 id）、`provIdx`、`cityIdx`、`districtIdx`、`exitFlag`、`showMe`、重试状态等。
-- 占位逻辑：玩家点击开关后把自己写入空闲槽；`OnPlayerLeft` / `OnDeserialization` 时面板清理离场玩家占的槽和显示。
+- 占位逻辑：玩家点击开关后把自己写入空闲槽；关闭开关时调用 `ReleaseSlot()` 清空 `holder / showMe / 省市区县 / 国家 / 出口字段` 并请求序列化；`OnPlayerLeft` / `OnDeserialization` 时面板清理离场玩家占的槽和显示。
 - 定位链路（细节见 `LOCATION-PIPELINE.md`）：
-  1. 主源 `ipwho.is`（JSON：country / region / city / latitude / longitude / connection.hosting / country_code）；
+  1. 主源 `ipwho.is`（JSON：country / region / city / latitude / longitude / connection.hosting / country_code）；主源解析成功后先写入同步字段并序列化，让面板立即显示结果；
   2. 失败或超时 → 备源 `api.ip.sb/geoip/`；
   3. 主源给出的中文地名和坐标互相仲裁（距离 >500 km 的地名弃用；最近城市兜底限制 150 km；最近省份兜底 3000 km）；
-  4. 国内（CN）结果进入第三源纯真（`ip.zxinc.org`）中文地名复核；
-  5. 纯真没到区县时等待约 6 秒补位后请求第四源 ipip（`myip.ipip.net`）复核地市，按同省校验 + 裁决规则取更可信的一个；
+  4. 国内（CN）结果进入第三源纯真（`ip.zxinc.org`）中文地名复核；复核阶段不清空已显示的同步字段；
+  5. 纯真没到区县时等待约 6 秒补位后请求第四源 ipip（`myip.ipip.net`）复核地市，按同省校验 + 裁决规则取更可信的一个；失败或冲突时保留已有结果；
   6. 区县表匹配（4 个直辖市与部分重点城市），最终 `CommitLookup`。
 - 回调守卫：每次请求记录 `activeUrl`，`OnStringLoadSuccess/Error` 丢弃迟到的旧请求回调，避免超时切源后串源。
 
@@ -90,7 +90,7 @@
 1. 读取 `MapData/china_prov.txt` + `prov_anchors.txt`，算出每个城市的 `cityProvIdx`（落省缺失会打 Warning）。
 2. 读取/预烘面板专用字体 `Assets/RealityAnchor/Fonts/RA_SIMKAI SDF.asset`（缺字自动补；不足则重建）。
 3. 找场景里的 `VRCWorld` 出生点，定位面板（已有 `[现实锚点]` 则沿用旧坐标）。
-4. 移除旧面板，创建底板、中国地图面、省份框选层、世界地图面、16+16 个 TMP 文字、显示开关（Collider + RAS_Button）。
+4. 移除旧面板，创建底板、中国地图面、省份框选层、世界地图面、16+16 个 TMP 文字、显示开关（Collider + RAS_Button）；所有动态文本组件关闭富文本解析（`tmp.richText = false`），玩家名按纯文本渲染，不解析 `<color>` 等标签。
 5. 设置材质/贴图/shader 参数，把城市表/区县表/省份表写入面板与 16 个槽的序列化字段，同步 Udon 程序变量。
 6. 保存场景，日志输出统计：`省份 34 个，城市归属缺失 0 个`、`字体预烘 N 字符: ok=True，缺字=无`、`城市表 338 条，区县表 98 条`。
 
@@ -101,5 +101,5 @@
 | 编译 | `CompileUdonFromBatch` | UdonSharp 编译无诊断错误、无 `Method is not exposed to Udon` |
 | 静态体检 | `RealityAnchorQA.RunFromBatch` | 50 项：层级/缩放/开关碰撞与不重叠/16 槽默认关/程序资产/序列化字段长度/字体缺字=0/贴图尺寸/文案尺寸/遮挡 |
 | 数据自检 | `CityAuditFromBatch`、`CityKeyConflictFromBatch`、`GeoAuditFromBatch` | 338 条坐标落省 0 不符、无重名重键、地名仲裁样本复算一致 |
-| 运行时 | `RAPlayTest.RunFromBatch`（Play 模式 + ClientSim） | 默认 0 行 → 点开关后 1 行「省 市」并框选对应省份 → 出口标记 → 直辖市到区 → 重点城市到区 → 第四源复核 → 关开关回 0 行；第四源裁决矩阵 8/8；港澳台+新市名 DebugZx 样本逐条比对 |
+| 运行时 | `RAPlayTest.RunFromBatch`（Play 模式 + ClientSim） | v1.7.0：默认 0 行（不占槽）→ 点开关后 1 行「省 市」并框选对应省份 → 出口标记 → 直辖市到区 → 重点城市到区 → 第四源复核 → 关开关回 0 行并释放槽位；第四源裁决矩阵 8/8；港澳台+新市名 DebugZx 样本逐条比对 |
 | 视觉 | `WorldAudit.*FromBatch` | 渲染 16 人预览、世界图、开关近景、省框选等 PNG |

@@ -3,7 +3,7 @@
 **给 VRChat 世界作者用的房间位置面板。**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/zscrcn/ZSCR-RealityAnchor?label=release)](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.6.0)
+[![Release](https://img.shields.io/github/v/release/zscrcn/ZSCR-RealityAnchor?label=release)](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.7.0)
 
 ## 为什么做这个
 
@@ -15,25 +15,27 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 | 功能 | 一句话说明 | 状态 |
 |---|---|---|
-| 玩家自主显示位置 | 进房自动占位，左侧「显示我的位置」开关默认关闭，由玩家自行打开 | ✅ 已实现 |
-| 四源 IP 定位 | 依次查询四个公开接口，失败或超时自动换源，并对国内城市做复核 | ✅ 已实现 |
+| 玩家自主显示位置 | 左侧「显示我的位置」开关默认关闭；玩家打开后才按需占用槽位，关闭即释放 | ✅ 已实现 |
+| 四源 IP 定位 | 依次查询四个公开接口，失败或超时自动换源，并对国内城市做复核；主源结果先上图，后台复核完成后自动更新 | ✅ 已实现 |
 | 中国地图与省框选 | 框出所有有玩家的省份，标签按省、市、区县分组并自动错行 | ✅ 已实现 |
 | 世界地图与出口标记 | 境外或加速器/机房出口显示在右侧世界地图，名字后加「（出口）」 | ✅ 已实现 |
-| 16 人多人同步 | 16 个玩家槽先到先得，玩家离场自动释放并重排 | ✅ 已实现 |
-| 成品安装包 | Release 提供 `RealityAnchor_v1.6.0.unitypackage`，导入 Unity 即可摆放 | ✅ 已实现 |
+| 16 人多人同步 | 16 个显示槽位按需占用，关闭开关或玩家离场自动释放并重排 | ✅ 已实现 |
+| 成品安装包 | Release 提供 `RealityAnchor_v1.7.0.unitypackage`，导入 Unity 即可摆放 | ✅ 已实现 |
 | 离线自检工具 | 仓库自带场景体检、地名复算、城市落省检查、Play 模式时间线与离线渲染 | ✅ 已实现 |
 
 ### 房间内能做什么
 
-- **玩家侧**：进入世界后，面板为本地玩家自动占用一个空槽位；玩家点击左侧「显示我的位置」后才发起定位，再次点击可关闭显示。
+- **玩家侧**：进入世界后默认不占槽；点击左侧「显示我的位置」后才按需占用一个空槽并开始定位，再次点击会清空同步字段、释放槽位并隐藏自己。
 - **世界作者侧**：把面板摆在出生点附近或大厅墙面上即可，无需配置后端；可按场景需要整体移动、旋转根节点，也可在 Inspector 中查看槽位字段。
 - **同房间玩家**：所有打开开关的玩家都能看到彼此的位置标签；同省、同市或同国的标签会分组错行，所有出现玩家的省份都会被框选。
-- **16 人上限**：面板内含 16 个玩家槽位，先到先得；玩家离场后槽位自动释放，不会把旧标签留在图上。
+- **16 人显示上限**：最多同时显示 16 位已打开开关的玩家；未打开开关的人不占槽，关闭开关或离场会自动腾出槽位，不会把旧标签留在图上。
 
 ### 隐私与显示开关
 
-- 开关状态 `showMe` 默认是 `false`，并且是 UdonSharp 同步字段（`[UdonSynced]`）；未打开开关的玩家不会被查询或显示（依据：`Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:35`）。
+- 开关状态 `showMe` 默认是 `false`，并且是 UdonSharp 同步字段（`[UdonSynced]`）；未打开开关的玩家不会被查询、不会占槽，也不会显示（依据：`Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:35`、`RAS_LocationPanel.cs:310-313`）。
 - 同步到其他玩家客户端的内容只有省、市、区县、国家、出口标记、占位者与开关状态，不包含完整 IP 字符串（依据：`Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:13-35`）。
+- 关闭开关时会调用 `ReleaseSlot()` 清空同步的省/市/区县/国家/出口字段并释放 `holder`，其他玩家客户端上的旧数据也会被清掉；本机只保留一份不同步的本地缓存，再次打开时直接恢复，不重新请求 IP（依据：`RAS_LocationPanel.cs:1248-1275`、`RAS_PlayerSlot.cs:288-321`）。
+- 玩家名以纯文本写入 TextMeshPro：Builder 生成的全部 33 个文本对象均关闭富文本解析（`m_isRichText: 0`），显示名中的 `<`、`>` 等字符不会破坏面板排版（依据：`RealityAnchorBuilder.cs:1382-1384`）。
 - 项目没有作者服务器；玩家客户端直接访问四个公开 IP 查询接口，查询结果只保存在当前世界的运行时内存中（依据：`docs/ARCHITECTURE.md:5`、`docs/LOCATION-PIPELINE.md:118-119`）。
 
 ## 截图与预览
@@ -52,7 +54,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 ![显示开关示意图](docs/images/switch_closeup.png)
 
-成品安装包示意图：`RealityAnchor_v1.6.0.unitypackage` 导入干净 Unity 工程后的正面布局。
+成品安装包示意图：`RealityAnchor_v1.7.0.unitypackage` 导入干净 Unity 工程后的正面布局。
 
 ![成品安装包示意图](docs/images/preview_package.png)
 
@@ -85,7 +87,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 适合只想把面板放进世界的作者，不需要改源码或准备字体。
 
 1. 按上表准备 Unity **2022.3.22f1**、VCC 创建的 Worlds 工程、VRChat Worlds SDK **3.10.1** 与 TextMeshPro **3.0.6**（依据：`NOTICE.md:15-18`）。
-2. 打开 [Release v1.6.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.6.0)，下载资产 `RealityAnchor_v1.6.0.unitypackage`，拖进 Unity 工程窗口后点击 `Import All`；安装包自带自包含 prefab、运行时脚本、字体与 TMP 最小资源（依据：`CHANGELOG.md:31-32`、`NOTICE.md:23-32`）。
+2. 打开 [Release v1.7.0](https://github.com/zscrcn/ZSCR-RealityAnchor/releases/tag/v1.7.0)，下载资产 `RealityAnchor_v1.7.0.unitypackage`，拖进 Unity 工程窗口后点击 `Import All`；安装包自带自包含 prefab、运行时脚本、字体与 TMP 最小资源（依据：`CHANGELOG.md:31-32`、`NOTICE.md:23-32`）。
 3. 在 Project 窗口把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进你的世界场景。根节点名为 `[现实锚点]`，整块面板可直接移动或旋转；中国地图面约 2.20 m × 1.568 m，整体约 5.2 m × 1.6 m，世界地图在右、显示开关在左（依据：`docs/ARCHITECTURE.md:10-15`、`Assets/RealityAnchor/Editor/RealityAnchorBuilder.cs:921-937`）。
 4. 按 VRChat SDK 的通常流程执行 **Build & Upload**（构建并上传世界）。预期结果：SDK 控制面板完成上传，Console 没有 `error CS` 编译错误（依据：`NOTICE.md:17`）。
 5. 进入房间后，每位玩家在 VRChat 设置中开启「允许不受信任的链接 / Allow Untrusted URLs」，再点击面板左侧「显示我的位置」。预期结果：自己的槽位开始查询，地图上出现本省框选与「省 市 · 玩家 ID」标签（依据：`Assets/RealityAnchor/Scripts/RAS_PlayerSlot.cs:71-94`、`RAS_LocationPanel.cs:1117`、`RAS_PlayerSlot.cs:35`）。
@@ -95,14 +97,14 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 | 现象 | 可能原因 | 处理方式 |
 |---|---|---|
 | 导入后文字不显示或材质变粉 | TMP 版本不匹配或有旧版 TextMeshPro 冲突 | 确认使用 TMP 3.0.6；其它 TMP 版本未验证（`NOTICE.md:18`） |
-| 显示「定位失败」或无结果 | 未开启不受信任链接、接口不可访问，或 16 个槽位已满 | 先在 VRChat 开启不受信任链接；检查网络；确认房间内少于 16 人（`RealityAnchorBuilder.cs:718`、`:817-822`） |
+| 显示「定位失败」或无结果 | 未开启不受信任链接、接口不可访问，或已有 16 位玩家打开开关占满槽位 | 先在 VRChat 开启不受信任链接；检查网络；确认当前显示的玩家少于 16 人（`RealityAnchorBuilder.cs:718`、`:817-822`） |
 | 点击开关没反应 | 开关的碰撞体 `BoxCollider` 或 `RAS_Button` 被删掉 | 保留开关对象上的碰撞体与 `RAS_Button` 组件（`RealityAnchorBuilder.cs:880-886`） |
 | 别人看不到我的位置 | 其他玩家未各自打开开关或未开启不受信任链接 | 每位玩家都需要自行打开开关并允许不受信任链接（`RAS_PlayerSlot.cs:13-35`） |
-| 玩家离场后标签还在 | 旧版本或场景被手动改动 | 使用 v1.6.0 成品包；面板会在离场时释放槽位并重排（`RAS_LocationPanel.cs:1110-1115`） |
+| 玩家离场后标签还在 | 旧版本或场景被手动改动 | 使用 v1.7.0 成品包；面板会在离场时释放槽位并重排（`RAS_LocationPanel.cs:1110-1115`） |
 
 ### 成品安装包里有什么
 
-`RealityAnchor_v1.6.0.unitypackage` 是自包含安装包，共 49 个文件；导入后不需要再手动配置字体或 Udon 程序（依据：`CHANGELOG.md:31-32`）。主要内容包括：
+`RealityAnchor_v1.7.0.unitypackage` 是自包含安装包，共 49 个文件；导入后不需要再手动配置字体或 Udon 程序（依据：`CHANGELOG.md:31-32`）。主要内容包括：
 
 | 内容 | 作用 | 依据 |
 |---|---|---|
@@ -146,7 +148,7 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 ### 上传前检查清单
 
 - [ ] Unity 版本为 2022.3.22f1，工程是 VCC Worlds 工程，SDK 为 3.10.1，TMP 为 3.0.6（`NOTICE.md:15-18`）。
-- [ ] 面板已在测试世界验证：默认不显示任何人，打开开关后显示，关闭开关后隐藏（`RAS_PlayerSlot.cs:35`、`RAS_LocationPanel.cs:1117`）。
+- [ ] 面板已在测试世界验证：默认不显示任何人且不占槽，打开开关后显示，关闭开关后隐藏并释放槽位（`RAS_PlayerSlot.cs:35`、`RAS_LocationPanel.cs:1152-1275`）。
 - [ ] 已在测试房间验证玩家离场后标签消失；如做多人测试，至少用两个账号确认互相可见（`RAS_LocationPanel.cs:1110-1115`）。
 - [ ] 已在世界说明中提醒玩家开启 VRChat 的「允许不受信任的链接」，并说明定位只能到网络出口（`RealityAnchorBuilder.cs:817-822`）。
 - [ ] 已阅读 `DISCLAIMER.md` 与 `NOTICE.md`，没有删掉非官方声明、地图示意图声明或第三方授权说明。
@@ -200,15 +202,16 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 ### 开关交互流程
 
 1. 左侧开关对象带有 `BoxCollider` 与 `RAS_Button`，`RAS_Button` 的 `target` 指向面板，`eventName` 为 `ToggleMyShow`（依据：`RealityAnchorBuilder.cs:880-886`）。
-2. 玩家点击后进入 `ToggleMyShow()`；如果本地玩家还没有槽位，会先调用 `ClaimSlot()` 抢空槽，再切换自己的 `showMe` 并刷新开关视觉（依据：`RAS_LocationPanel.cs:1117-1138`、`:1173-1179`）。
-3. 槽位所有权变更不是立刻生效，代码通过延迟调用 `ApplyPendingToggle()` 与 `ApplyToggle()` 处理异步所有权确认，避免设置同步字段时因不是 Owner 而静默失败（依据：`RAS_LocationPanel.cs:1127-1168`）。
-4. 关闭开关后 `showMe` 变回 `false`，面板隐藏该玩家标签；玩家离场时释放槽位并作废渲染指纹（依据：`RAS_LocationPanel.cs:1158-1168`、`:1110-1115`）。
+2. 玩家点击后进入 `ToggleMyShow()`；如果本地玩家还没有槽位，此时才调用 `ClaimSlot()` 按需抢空槽，抢到后通过 `ApplyPendingToggle()` 走 `TurnOn()` 写入 `showMe` 并开始定位（依据：`RAS_LocationPanel.cs:1152-1245`）。
+3. 槽位所有权变更不是立刻生效，代码通过延迟调用确认所有权，避免设置同步字段时因不是 Owner 而静默失败；抢占途中再次点击关闭会在 `OwnConfirm()` 里直接调用 `ReleaseSlot()` 把槽还回去（依据：`RAS_LocationPanel.cs:247-298`、`RAS_PlayerSlot.cs:288-306`）。
+4. 关闭开关后 `TurnOff()` 先把有效结果写入本机不同步缓存，再调用 `ReleaseSlot()` 清空同步字段、把 `holder` 置 0 并释放槽位；再次打开时 `TurnOn()` 用 `RestoreCache()` 直接恢复缓存，不重复查询 IP（依据：`RAS_LocationPanel.cs:1229-1275`、`RAS_PlayerSlot.cs:308-321`）。
+5. 玩家离场时面板作废渲染指纹并重排，离场玩家占的槽位按 `holder` 是否还在房间自动视为空槽（依据：`RAS_LocationPanel.cs:1145-1149`、`:650-665`）。
 
 ## 使用示例
 
 ### 最小可用：直接摆放成品包
 
-1. 从 Release 下载 `RealityAnchor_v1.6.0.unitypackage` 并 `Import All`（`CHANGELOG.md:31-32`）。
+1. 从 Release 下载 `RealityAnchor_v1.7.0.unitypackage` 并 `Import All`（`CHANGELOG.md:31-32`）。
 2. 把 `Assets/RealityAnchor/RealityAnchor.prefab` 拖进世界场景，摆到玩家出生点附近；不需要改 Inspector 或填写配置。
 3. 执行 VRChat SDK 的 **Build & Upload**（`NOTICE.md:17`）。
 4. 进入房间，在 VRChat 设置中开启「允许不受信任的链接」，点击面板左侧「显示我的位置」；预期本省被框选，并出现「省 市 · 玩家 ID」标签（`RAS_PlayerSlot.cs:35`、`RAS_LocationPanel.cs:1117`）。
@@ -237,11 +240,11 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 在公开上传前，建议在单独的测试世界完整走一遍以下检查；需要多账号的步骤无法由仓库的 ClientSim 单客户端自动化替代（依据：`docs/LOCATION-PIPELINE.md:114`）。
 
 1. **默认状态**：进入测试房间，确认面板没有显示任何玩家标签，也没有省份被框选；此时没有点击开关的玩家不应触发查询（`RAS_PlayerSlot.cs:35`）。
-2. **单人开关**：点击「显示我的位置」，确认自己的槽位出现「省 市 · 玩家 ID」标签，且对应省份被框选；再次点击开关，确认标签与框选消失（`RAS_LocationPanel.cs:1117-1168`）。
+2. **单人开关**：点击「显示我的位置」，确认自己的槽位出现「省 市 · 玩家 ID」标签，且对应省份被框选；再次点击开关，确认标签与框选消失且槽位被释放；再打开一次应直接恢复上次结果，不再重新请求 IP（`RAS_LocationPanel.cs:1152-1275`）。
 3. **多人互见**：用两个账号进入同一测试世界，两个账号分别打开开关，确认双方都能看到对方标签；让其中一个账号离开，确认其标签被清理（`RAS_LocationPanel.cs:1110-1115`、`docs/ARCHITECTURE.md:26-31`）。
 4. **同城/同省分组**：用同一出口或相近出口的账号打开开关，确认标签按省、市、区县、出口状态分组并错行，不互相覆盖（`docs/ARCHITECTURE.md:26-30`）。
 5. **出口提示**：在有加速器或机房出口的网络下测试时，确认名字后出现「（出口）」且显示在合理的地图区域；没有机房标记的代理可能不会出现该提示，这是已知限制（`RAS_PlayerSlot.cs:347-358`）。
-6. **满员与离场**：如条件允许，确认 16 个槽位占满后不会新增第 17 行，且有人离场后新玩家可以重新占槽（`RealityAnchorBuilder.cs:718`）。
+6. **满员与离场**：如条件允许，确认已有 16 位玩家打开开关后第 17 位不会新增显示，且有人关闭开关或离场后新玩家可以重新占槽（`RealityAnchorBuilder.cs:718`）。
 7. **日志检查**：测试期间若需把日志发到 Issue，请先删除完整 IP、个人路径与玩家隐私信息；不要把未脱敏的 `Player.log` 直接公开（`DISCLAIMER.md:53-66`）。
 
 ### 二次开发建议
@@ -255,13 +258,13 @@ VRChat 房间里想展示“大家来自哪里”，逐个问、手动记或自�
 
 ### 从进房到显示
 
-1. 玩家进入世界后，`RAS_LocationPanel` 为本地玩家抢占空槽；每个客户端只查询自己的公网 IP（`RAS_LocationPanel.cs:176`、`docs/ARCHITECTURE.md:35-39`）。
+1. 玩家进入世界后默认不占槽；只有点击「显示我的位置」后，`RAS_LocationPanel` 才为本地玩家按需抢占空槽（`RAS_LocationPanel.cs:182`、`docs/ARCHITECTURE.md:32-40`）。
 2. 玩家点击「显示我的位置」后，`RAS_PlayerSlot` 先请求主源 `ipwho.is`，再按结果与网络情况进入备源或国内复核链路（`RAS_PlayerSlot.cs:169`、`docs/LOCATION-PIPELINE.md:16-44`）。
 3. 每次请求单跳超时约 15 秒；同一客户端因 VRChat 字符串下载限流，两跳之间保留约 6 秒间隔；迟到的旧回调会按 `activeUrl` 丢弃，避免串源（`RAS_PlayerSlot.cs:132`、`:216`、`docs/LOCATION-PIPELINE.md:48-51`）。
-4. 国内结果先经过英文地名与坐标互检，再用纯真做中文地名复核；纯真未到区县时等待约 6 秒请求 ipip 复核地市，并按同省校验与裁决规则选择结果（`docs/LOCATION-PIPELINE.md:26-44`、`:68-77`）。
+4. 国内主源结果会先立即写入同步字段并显示到面板，再在后台用纯真做中文地名复核；纯真未到区县时等待约 6 秒请求 ipip 复核地市，并按同省校验与裁决规则自动更新，不再让面板一直停在「定位中……」（`RAS_PlayerSlot.cs:534-556`、`docs/LOCATION-PIPELINE.md:26-44`）。
 5. 最终只把省、市、区县、国家、出口标记与占位者写入同步字段，不写完整 IP；机房/托管出口会打上出口标记；境外结果映射到世界地图落点（`RAS_PlayerSlot.cs:13-35`、`:347-358`、`docs/LOCATION-PIPELINE.md:94-98`）。
-6. 面板主控 `Update()` 约每 0.4 秒调用一次 `Render()`，读取 16 个槽位，跳过已离场或没有结果的槽，按省/市/区县/出口分组生成标签（`RAS_LocationPanel.cs:575`、`:619`、`docs/ARCHITECTURE.md:26-31`）。
-7. 有玩家的省份写入高亮材质的 `_Index0.._Index15`，最多同时框选 16 个省份；离场时释放槽位并作废渲染指纹，避免旧标签残留（`RAS_LocationPanel.cs:1080-1089`、`:1110-1115`、`docs/ARCHITECTURE.md:29-31`）。
+6. 面板主控 `Update()` 约每 0.4 秒调用一次 `Render()`，读取 16 个槽位，跳过已离场或没有结果的槽，按省/市/区县/出口分组生成标签（`RAS_LocationPanel.cs:575`、`:654`、`docs/ARCHITECTURE.md:26-31`）。
+7. 有玩家的省份写入高亮材质的 `_Index0.._Index15`，最多同时框选 16 个省份；离场或关闭开关时作废渲染指纹，避免旧标签残留（`RAS_LocationPanel.cs:1123-1149`、`docs/ARCHITECTURE.md:29-31`）。
 
 ### 四源仲裁与地名匹配细节
 
@@ -357,22 +360,22 @@ ZSCR-RealityAnchor/
 ## FAQ
 
 **Q1：进房后为什么看不到任何位置？**  
-开关默认关闭，而且每位玩家必须自己开启 VRChat 的「允许不受信任的链接」并点击「显示我的位置」；面板不会替玩家自动打开（`RAS_PlayerSlot.cs:35`、`RealityAnchorBuilder.cs:817-822`）。
+开关默认关闭，而且每位玩家必须自己开启 VRChat 的「允许不受信任的链接」并点击「显示我的位置」；未打开开关的人不占槽、不查询、不显示，面板不会替玩家自动打开（`RAS_PlayerSlot.cs:35`、`RealityAnchorBuilder.cs:817-822`）。
 
 **Q2：为什么显示「定位失败」或长时间没有结果？**  
-常见原因是未开启不受信任链接、四个公开接口临时不可用、网络无法访问接口，或者同房间 16 个槽位已被占满。可以先确认设置与人数，再查看 Console 日志（`RealityAnchorBuilder.cs:718`、`NOTICE.md:60-70`）。
+常见原因是未开启不受信任链接、四个公开接口临时不可用、网络无法访问接口，或者已有 16 位玩家打开开关占满槽位。主源结果会先上图，第三/第四源只做后台复核，所以正常情况下不需要等待十几秒才看到标签；如果一直是「定位中」，先确认未开启不受信任链接或接口不可达（`RealityAnchorBuilder.cs:718`、`NOTICE.md:60-70`）。
 
 **Q3：开了加速器，为什么显示的是别的地方？**  
 IP 定位只能到网络出口所在地；共享出口、NAT、校园网/公司网、代理、VPN 与游戏加速器都会让结果落到出口城市或国家。主源报告机房/托管出口时会加「（出口）」标记，但不保证覆盖所有代理（`RAS_PlayerSlot.cs:347-358`、`docs/LOCATION-PIPELINE.md:118-119`）。
 
 **Q4：为什么最多只能显示 16 个人？**  
-当前版本用 16 个固定槽位、16 个中国图文字对象、16 个世界图文字对象和最多 16 个省份高亮索引；超过 16 人没有空槽，需要重新设计并验证同步与布局（`RealityAnchorBuilder.cs:718`、`docs/ARCHITECTURE.md:24-30`）。
+当前版本用 16 个固定槽位、16 个中国图文字对象、16 个世界图文字对象和最多 16 个省份高亮索引；槽位只分配给已打开开关的玩家，未打开开关的人不占槽，第 17 位打开开关的玩家需要等待有人关闭开关或离场（`RealityAnchorBuilder.cs:718`、`docs/ARCHITECTURE.md:24-30`）。
 
 **Q5：同城、同省的人很多时标签会重叠吗？**  
 面板会按省、市、区县、出口状态分组，同城/同区县合并，同省或同国家错行排布；不需要玩家手动调整（`docs/ARCHITECTURE.md:26-30`、`RAS_LocationPanel.cs:619`）。
 
 **Q6：为什么有些人定位很快，有些人要等几秒？**  
-VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间保留约 6 秒间隔，单跳超时 15 秒。16 人同时进房时请求会排队，最坏情况下个别玩家要等下一跳超时后重试才出结果（`docs/LOCATION-PIPELINE.md:120`、`RAS_PlayerSlot.cs:132`、`:216`）。
+VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间保留约 6 秒间隔，单跳超时 15 秒。现在主源结果一返回就先显示到面板，第三/第四源的复核在后台进行并自动更新，因此不会因为复核排队而长时间停在「定位中……」；如果主源本身拥堵或失败，才需要等待备源/重试（`docs/LOCATION-PIPELINE.md:120`、`RAS_PlayerSlot.cs:534-556`）。
 
 **Q7：源码构建找不到场景或报字体错误怎么办？**  
 检查 `ScenePath`（`RealityAnchorBuilder.cs:17`）和 `FontSrcPath`（`RealityAnchorBuilder.cs:1067-1068`）；场景路径要指向你的世界场景，字体要使用合法授权且包含面板所需汉字的 TTF。修改后重新运行 Builder（`RealityAnchorBuilder.cs:420`、`:432`）。
@@ -399,7 +402,7 @@ VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间�
 自有代码与文档采用 MIT License；地图、字体、TMP Essential Resources、VRChat SDK 等第三方内容不在 MIT 范围内。二次分发时请保留 `LICENSE`、`NOTICE.md` 与 `DISCLAIMER.md`，并自行确认第三方素材的商用许可（`LICENSE`、`NOTICE.md:23-47`）。
 
 **Q15：玩家离场后地图上还留着名字怎么办？**  
-当前版本会在 `OnPlayerLeft` 时释放槽位并作废渲染指纹，面板重排后不再显示该玩家；如果仍复现，请确认使用的是 v1.6.0 且没有手动改坏脚本，并带脱敏日志到 GitHub Issues 反馈（`RAS_LocationPanel.cs:1110-1115`、`docs/ARCHITECTURE.md:29-31`）。
+当前版本会在 `OnPlayerLeft` 时释放槽位并作废渲染指纹，面板重排后不再显示该玩家；如果仍复现，请确认使用的是 v1.7.0 且没有手动改坏脚本，并带脱敏日志到 GitHub Issues 反馈（`RAS_LocationPanel.cs:1110-1115`、`docs/ARCHITECTURE.md:29-31`）。
 
 ## 已知限制与路线图
 
@@ -407,7 +410,7 @@ VRChat 的字符串下载对同一客户端大约有 5 秒限流；请求之间�
 
 - **只到 IP 级别**：不提供 GPS、基站或实名定位；共享出口、NAT、基站、校园网、公司网络、云游戏、代理与加速器都会让位置落到出口所在地，不保证准确率（`docs/LOCATION-PIPELINE.md:118-120`）。
 - **必须开启不受信任链接**：四个查询接口域名不在 VRChat 默认信任列表内，玩家需要开启「允许不受信任的链接」，并自行评估该设置的安全影响（`docs/LOCATION-PIPELINE.md:14`、`DISCLAIMER.md:70-71`）。
-- **16 人上限**：槽位数量固定为 16，超过 16 名玩家时无法显示新增玩家（`RealityAnchorBuilder.cs:718`）。
+- **16 人显示上限**：槽位数量固定为 16，且只分配给已打开开关的玩家；已有 16 位玩家打开开关后，第 17 位需要等待空位（`RealityAnchorBuilder.cs:718`）。
 - **请求限流与延迟**：同一客户端请求间隔约 6 秒、单跳超时 15 秒；16 人同时进房时可能排队或触发重试（`docs/LOCATION-PIPELINE.md:120`）。
 - **接口不保证长期可用**：四个公开接口由第三方运营，可能限流、改字段、停止服务或调整许可；本项目不提供自有代理或兜底服务器（`docs/LOCATION-PIPELINE.md:7-14`、`DISCLAIMER.md:24`）。
 - **数据覆盖有限**：中国城市表 338 条、区县表 98 条 / 120 条别名，未收录的县级市和区县会回落；世界地图仅内置 120 个主要国家/地区落点，未收录地区会回落，且不保证与最新区划调整同步（`NOTICE.md:51-56`）。

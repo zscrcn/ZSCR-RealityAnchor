@@ -16,11 +16,11 @@
 ## 2. 主流程
 
 ```
-点击「显示我的位置」→ 占槽（holder = 自己）
+点击「显示我的位置」→ 按需占槽（holder = 自己）；未点击开关不占槽
         │
         ▼
 BeginLookup（主源 ipwho.is）
-        │ 成功：解析 JSON
+        │ 成功：解析 JSON 后先把主源结果写入同步字段并显示到面板
         ├─ country_code 非 CN（且非港澳台）→ 世界地图路径（按国家码/英文国名匹配世界表 → worldIdx，出口则打（出口））
         ├─ country_code = HK / MO / TW → 直接按国家码定省：香港 32 / 澳门 33 / 台湾 31（不再走地名，避免被"最近城市"识别成深圳/珠海）
         └─ CN → 英文地名 + 坐标互检：
@@ -30,7 +30,7 @@ BeginLookup（主源 ipwho.is）
                • 无可用地名 → 最近城市（150 km 内）→ 否则最近省份（3000 km 内）
         │ 失败 / 超时 → 切备源 api.ip.sb（同上解析）
         ▼
-国内结果 → 第三源纯真复核（BeginLookupThird）
+国内结果 → 第三源纯真后台复核（BeginLookupThird；不清空已显示字段）
         │ location 解析：省、市（token）、区县（区县表）
         ├─ 匹配到区县（di ≥ 0）→ 直接 CommitLookup，不再请求第四源
         └─ 没到区县 / 没给城市 / 失败 → TryFourthOrFinalize

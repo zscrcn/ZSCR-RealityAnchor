@@ -1380,7 +1380,8 @@ public class RealityAnchorBuilder
         tmp.alignment = align;
         tmp.enableWordWrapping = false;
         tmp.overflowMode = TextOverflowModes.Overflow;
-        tmp.richText = true;
+        // 动态拼接的玩家名原样进 TMP，必须关闭富文本解析：否则名字里的 <color>/<size> 标签会破坏整行排版
+        tmp.richText = false;
         tmp.raycastTarget = false;
 
         tmp.rectTransform.sizeDelta = new Vector2(worldW * K, worldH * K);
